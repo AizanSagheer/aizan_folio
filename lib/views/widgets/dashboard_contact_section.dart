@@ -4,6 +4,7 @@ import '../../utils/colors.dart';
 import '../../utils/external_links.dart';
 import 'contact_form_widget.dart';
 import 'custom_outlined_button.dart';
+import 'section_title.dart';
 
 class DashboardContactSection extends StatelessWidget {
   final GlobalKey contactKey;
@@ -15,34 +16,17 @@ class DashboardContactSection extends StatelessWidget {
       key: contactKey,
       child: Column(
         children: [
-          Center(
-            child: Text('Contact Me',
-                style: TextStyle(
-                  color: AppColors().whiteColor,
-                  fontSize: 30,
-                  fontWeight: FontWeight.w500,
-                )),
-          ),
-          SizedBox(height: 40.0),
+          const SectionTitle(title: 'Contact Me'),
+          const SizedBox(height: 20),
           Text(
-            'Say Hello! or have any questions?',
+            'Open to roles and collaborations — happy to chat.',
             style: TextStyle(
-              color: AppColors().whiteColor,
+              color: AppColors().textColor,
               fontSize: 16,
-              fontWeight: FontWeight.w500,
             ),
             textAlign: TextAlign.center,
           ),
-          ContactFormWidget(),
-          Center(
-            child: Text('Or',
-                style: TextStyle(
-                  color: AppColors().whiteColor,
-                  fontSize: 30,
-                  fontWeight: FontWeight.w500,
-                )),
-          ),
-          SizedBox(height: 40.0),
+          const SizedBox(height: 28),
           Center(
             child: CustomOutlinedButton(
               text: 'Email me directly',
@@ -57,7 +41,25 @@ class DashboardContactSection extends StatelessWidget {
               },
             ),
           ),
-          SizedBox(height: 40.0),
+          const SizedBox(height: 12),
+          Text(
+            ExternalLinks.email,
+            style: TextStyle(
+              color: AppColors().textColor,
+              fontSize: 13,
+            ),
+          ),
+          const SizedBox(height: 28),
+          Text(
+            'Or',
+            style: TextStyle(
+              color: AppColors().textColor,
+              fontSize: 14,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+          const ContactFormWidget(),
+          const SizedBox(height: 24),
         ],
       ),
     );

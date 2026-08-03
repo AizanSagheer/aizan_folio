@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import '../../utils/colors.dart';
-import '../../utils/images.dart';
 import 'social_icon.dart';
 import 'custom_outlined_button.dart';
+import '../../utils/images.dart';
+import '../../utils/external_links.dart';
 
 class DashboardIntroSection extends StatelessWidget {
   final bool isMobile;
@@ -20,130 +21,71 @@ class DashboardIntroSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SizedBox(height: isMobile ? 24 : 90),
+        SizedBox(height: isMobile ? 24 : 72),
         Text(
           'Hello, I am',
           style: TextStyle(
             color: AppColors().textColor,
-            fontSize: isMobile ? 18 : 24,
+            fontSize: isMobile ? 16 : 20,
             fontWeight: FontWeight.w400,
           ),
         ),
+        const SizedBox(height: 4),
         Text(
           'Aizan Sagheer',
           style: TextStyle(
-            color: AppColors().textColor,
-            fontSize: isMobile ? 22 : 30,
-            fontWeight: FontWeight.bold,
+            color: AppColors().whiteColor,
+            fontSize: isMobile ? 36 : 52,
+            fontWeight: FontWeight.w700,
+            height: 1.15,
+            letterSpacing: -0.5,
           ),
         ),
+        const SizedBox(height: 8),
         Text(
           'Flutter Developer',
           style: TextStyle(
             color: AppColors().secondaryColor,
-            fontSize: isMobile ? 28 : 45,
+            fontSize: isMobile ? 20 : 26,
             fontWeight: FontWeight.w500,
           ),
         ),
-        SizedBox(height: isMobile ? 16 : 20),
+        const SizedBox(height: 14),
+        ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 440),
+          child: Text(
+            'Building polished cross-platform apps for Android, iOS, and web — with a focus on performance and reliability.',
+            style: TextStyle(
+              color: AppColors().textColor,
+              fontSize: isMobile ? 14 : 16,
+              height: 1.5,
+            ),
+          ),
+        ),
+        SizedBox(height: isMobile ? 16 : 24),
         Row(
-          mainAxisAlignment: isMobile
-              ? MainAxisAlignment.start
-              : MainAxisAlignment.spaceBetween,
           children: [
             SocialIcon(
               icon: AppImages.linkedin,
-              url: 'https://www.linkedin.com/in/aizan-sagheer-46074b11a/',
+              url: ExternalLinks.linkedIn,
             ),
             const SizedBox(width: 16),
             SocialIcon(
               icon: AppImages.github,
-              url: 'https://github.com/AizanSagheer',
+              url: ExternalLinks.github,
             ),
             const SizedBox(width: 16),
             SocialIcon(
               icon: AppImages.stackoverflow,
-              url: 'https://stackoverflow.com/users/15968808/aizan-sagheer',
+              url: ExternalLinks.stackOverflow,
             ),
           ],
         ),
-        SizedBox(height: isMobile ? 16 : 30),
+        SizedBox(height: isMobile ? 16 : 28),
         CustomOutlinedButton(
           text: 'Download CV',
           onPressed: downloadCV,
           isLoading: isDownloading,
-        ),
-        SizedBox(height: isMobile ? 16 : 30),
-        _DashboardStatsRow(isMobile: isMobile),
-      ],
-    );
-  }
-}
-
-class _DashboardStatsRow extends StatelessWidget {
-  final bool isMobile;
-  const _DashboardStatsRow({required this.isMobile});
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.symmetric(
-          vertical: isMobile ? 12 : 20, horizontal: isMobile ? 8 : 24),
-      decoration: BoxDecoration(
-        color: AppColors().containerBackgroundColor,
-        borderRadius: BorderRadius.circular(6),
-      ),
-      child: Row(
-        mainAxisAlignment:
-            isMobile ? MainAxisAlignment.spaceEvenly : MainAxisAlignment.start,
-        children: [
-          _StatItem(count: '5+', label: 'Years of Experience'),
-          Container(
-            height: isMobile ? 40.0 : 50.0,
-            width: 1,
-            margin:
-                isMobile ? null : const EdgeInsets.symmetric(horizontal: 24),
-            color: AppColors().textColor.withOpacity(0.5),
-          ),
-          _StatItem(count: '20+', label: 'Project done'),
-          Container(
-            height: isMobile ? 40.0 : 50.0,
-            width: 1,
-            margin:
-                isMobile ? null : const EdgeInsets.symmetric(horizontal: 24),
-            color: AppColors().textColor.withOpacity(0.5),
-          ),
-          _StatItem(count: '1 M+', label: 'users served'),
-        ],
-      ),
-    );
-  }
-}
-
-class _StatItem extends StatelessWidget {
-  final String count;
-  final String label;
-  const _StatItem({required this.count, required this.label});
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.start,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          count,
-          style: TextStyle(
-            color: AppColors().secondaryColor,
-            fontSize: 32,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        Text(
-          label,
-          style: TextStyle(
-            color: AppColors().whiteColor,
-            fontSize: 16,
-            fontWeight: FontWeight.w500,
-          ),
         ),
       ],
     );

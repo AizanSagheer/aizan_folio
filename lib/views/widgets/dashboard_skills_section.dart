@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../models/skill.dart';
+import 'section_title.dart';
 import 'skill_item.dart';
 
 class DashboardSkillsSection extends StatelessWidget {
@@ -10,24 +11,21 @@ class DashboardSkillsSection extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        Text(
-          'My Skills',
-        ),
-        SizedBox(height: 40.0),
+        const SectionTitle(title: 'Skills'),
+        const SizedBox(height: 40),
         Wrap(
-          spacing: 20.0,
-          runSpacing: 20.0,
+          spacing: 16,
+          runSpacing: 16,
           alignment: WrapAlignment.center,
           children: [
             for (final skill in skills)
               SkillItem(
                 skillName: skill.skillName,
                 iconPath: skill.iconPath,
-                percentage: skill.percentage.toDouble(),
               ),
           ],
         ),
-        SizedBox(height: 40.0),
+        const SizedBox(height: 40),
       ],
     );
   }

@@ -14,7 +14,7 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Portfolio',
+      title: 'Aizan Sagheer — Flutter Developer',
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(
           seedColor: AppColors().primaryColor,

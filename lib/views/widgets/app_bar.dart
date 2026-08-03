@@ -19,16 +19,18 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isMobile = MediaQuery.of(context).size.width < 600;
+    // Match ResponsiveWidget: show drawer until desktop width.
+    final showDrawerNav = MediaQuery.of(context).size.width < 1100;
     return AppBar(
       backgroundColor: Colors.transparent,
       elevation: 0,
-      automaticallyImplyLeading: isMobile,
+      scrolledUnderElevation: 0,
+      automaticallyImplyLeading: showDrawerNav,
       title: Row(
         children: [
-          ShimmerLogo(),
+          const ShimmerLogo(),
           const Spacer(),
-          if (!isMobile) ...[
+          if (!showDrawerNav) ...[
             CustomButton(
               text: 'Home',
               onPressed: onHomePressed,

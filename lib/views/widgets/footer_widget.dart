@@ -100,7 +100,7 @@ class FooterWidget extends StatelessWidget {
           ),
           const SizedBox(height: 20),
           Text(
-            'Copyright © 2025 Aizan. All rights reserved.',
+            'Copyright © 2026 Aizan. All rights reserved.',
             style: TextStyle(
               color: AppColors().textColor.withOpacity(0.7),
               fontSize: 14,

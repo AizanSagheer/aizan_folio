@@ -7,37 +7,13 @@ import 'package:url_launcher/url_launcher.dart';
 class DashboardController {
    List<Skill> getSkills() {
     return [
-      Skill(
-          skillName: 'Flutter & Dart',
-          iconPath: AppImages.flutterLogo,
-          percentage: 95),
-
-      Skill(
-          skillName: 'Git & Version Control',
-          iconPath: AppImages.git,
-          percentage: 95),
-     
-      Skill(
-          skillName: 'Testing & Debugging',
-          iconPath: AppImages.debug,
-          percentage: 100),
-      Skill(
-          skillName: 'FastAPI',
-          iconPath: AppImages.fastApi,
-          percentage: 90),
-
-      Skill(
-          skillName: 'Kotlin',
-          iconPath: AppImages.kotlin,
-          percentage: 90),
-      Skill(
-          skillName: 'PostgreSQL',
-          iconPath: AppImages.postgresql,
-          percentage: 90),
-      Skill(
-          skillName: 'Python',
-          iconPath: AppImages.python,
-          percentage: 90),
+      Skill(skillName: 'Flutter & Dart', iconPath: AppImages.flutterLogo),
+      Skill(skillName: 'Git & Version Control', iconPath: AppImages.git),
+      Skill(skillName: 'Testing & Debugging', iconPath: AppImages.debug),
+      Skill(skillName: 'FastAPI', iconPath: AppImages.fastApi),
+      Skill(skillName: 'Kotlin', iconPath: AppImages.kotlin),
+      Skill(skillName: 'PostgreSQL', iconPath: AppImages.postgresql),
+      Skill(skillName: 'Python', iconPath: AppImages.python),
     ];
   }
 
@@ -57,7 +33,6 @@ Impact highlights (my contribution):
 ''',
         appLinks: [
           'https://play.google.com/store/apps/details?id=com.astrialibrary',
-          'https://apps.apple.com/ae/app/astria-digital-library/id6446678559',
           'https://apps.apple.com/ae/app/astria-digital-library/id6446678559',
         ],
       ),

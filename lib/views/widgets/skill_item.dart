@@ -6,13 +6,11 @@ import 'package:visibility_detector/visibility_detector.dart';
 class SkillItem extends StatefulWidget {
   final String skillName;
   final String iconPath;
-  final double percentage;
 
   const SkillItem({
     super.key,
     required this.skillName,
     required this.iconPath,
-    required this.percentage,
   });
 
   @override
@@ -22,7 +20,8 @@ class SkillItem extends StatefulWidget {
 class _SkillItemState extends State<SkillItem>
     with SingleTickerProviderStateMixin {
   late AnimationController _controller;
-  late Animation<double> _animation;
+  late Animation<double> _fadeAnimation;
+  late Animation<Offset> _slideAnimation;
   bool _hasAnimated = false;
 
   @override
@@ -30,11 +29,16 @@ class _SkillItemState extends State<SkillItem>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(seconds: 1),
+      duration: const Duration(milliseconds: 500),
     );
-    _animation = Tween<double>(begin: 0, end: widget.percentage).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeOut),
+    _fadeAnimation = CurvedAnimation(
+      parent: _controller,
+      curve: Curves.easeOut,
     );
+    _slideAnimation = Tween<Offset>(
+      begin: const Offset(0, 0.15),
+      end: Offset.zero,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOut));
   }
 
   @override
@@ -52,67 +56,63 @@ class _SkillItemState extends State<SkillItem>
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: 170,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-        VisibilityDetector(
-          key: Key(widget.skillName),
-          onVisibilityChanged: _onVisibilityChanged,
-          child: AnimatedBuilder(
-            animation: _animation,
-            builder: (context, child) {
-              return Column(
-                children: [
-                  Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      SizedBox(
-                        height: 100,
-                        width: 100,
-                        child: CircularProgressIndicator(
-                          value: _animation.value / 100,
-                          strokeWidth: 4,
-                          backgroundColor: Colors.grey[800],
-                          color: AppColors().secondaryColor,
-                        ),
-                      ),
-                      SvgPicture.asset(
-                        widget.iconPath,
-                        height: 40,
-                        width: 40,
-                        colorFilter: ColorFilter.mode(
-                          Colors.grey[400]!,
-                          BlendMode.srcIn,
-                        ),
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: 16),
-                  Text(
-                    '${_animation.value.toInt()}%',
-                    style: TextStyle(
-                      color: AppColors().secondaryColor,
-                      fontSize: 24,
-                      fontWeight: FontWeight.bold,
+    return VisibilityDetector(
+      key: Key(widget.skillName),
+      onVisibilityChanged: _onVisibilityChanged,
+      child: FadeTransition(
+        opacity: _fadeAnimation,
+        child: SlideTransition(
+          position: _slideAnimation,
+          child: Container(
+            width: 140,
+            padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 12),
+            decoration: BoxDecoration(
+              color: AppColors().containerBackgroundColor,
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(
+                color: AppColors().textColor.withOpacity(0.15),
+              ),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  height: 64,
+                  width: 64,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: AppColors().primaryColor,
+                    border: Border.all(
+                      color: AppColors().secondaryColor.withOpacity(0.45),
+                      width: 1.5,
                     ),
                   ),
-                ],
-              );
-            },
+                  alignment: Alignment.center,
+                  child: SvgPicture.asset(
+                    widget.iconPath,
+                    height: 28,
+                    width: 28,
+                    colorFilter: ColorFilter.mode(
+                      AppColors().whiteColor,
+                      BlendMode.srcIn,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                Text(
+                  widget.skillName,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: AppColors().whiteColor,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                    height: 1.3,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
-        SizedBox(height: 8),
-        Text(
-          widget.skillName,
-          style: TextStyle(
-            color: Colors.grey[400],
-            fontSize: 16,
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-        ],
       ),
     );
   }

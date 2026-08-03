@@ -32,7 +32,7 @@ class _ContactFormWidgetState extends State<ContactFormWidget> {
 
   Future<void> _submitForm() async {
     if (!_formKey.currentState!.validate()) return;
-    
+
     _isSending.value = true;
     _statusMessage.value = null;
 
@@ -40,11 +40,8 @@ class _ContactFormWidgetState extends State<ContactFormWidget> {
       final name = _nameController.text.trim();
       final email = _emailController.text.trim();
       final message = _messageController.text.trim();
-      
-      // Create subject with sender's name
+
       final subject = 'Contact from Portfolio - $name';
-      
-      // Create email body with sender info and message
       final body = '''Hello Aizan,
 
 My name is $name and my email is $email.
@@ -54,7 +51,6 @@ $message
 Best regards,
 $name''';
 
-      // Encode the URI components
       final Uri emailUri = Uri(
         scheme: 'mailto',
         path: ExternalLinks.email,
@@ -67,9 +63,9 @@ $name''';
       if (await canLaunchUrl(emailUri)) {
         await launchUrl(emailUri);
         _isSending.value = false;
-        _statusMessage.value = 'Opening email client...';
-        // Clear form after a short delay
-        Future.delayed(const Duration(seconds: 1), () {
+        _statusMessage.value =
+            'Opening your email app… If nothing opens, use Email me directly below.';
+        Future.delayed(const Duration(seconds: 3), () {
           if (mounted) {
             _nameController.clear();
             _emailController.clear();
@@ -79,11 +75,13 @@ $name''';
         });
       } else {
         _isSending.value = false;
-        _statusMessage.value = 'Could not open email client. Please try again.';
+        _statusMessage.value =
+            'Could not open an email app. Please use Email me directly below.';
       }
     } catch (e) {
       _isSending.value = false;
-      _statusMessage.value = 'An error occurred. Please try again.';
+      _statusMessage.value =
+          'Something went wrong. Please email ${ExternalLinks.email} instead.';
     }
   }
 
@@ -97,25 +95,25 @@ $name''';
         borderSide: BorderSide(
           color: AppColors().textColor.withOpacity(0.3),
         ),
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(8),
       ),
       focusedBorder: OutlineInputBorder(
         borderSide: BorderSide(
           color: AppColors().secondaryColor,
         ),
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(8),
       ),
       errorBorder: OutlineInputBorder(
         borderSide: BorderSide(
           color: AppColors().redColor.withOpacity(0.5),
         ),
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(8),
       ),
       focusedErrorBorder: OutlineInputBorder(
         borderSide: BorderSide(
           color: AppColors().redColor.withOpacity(0.5),
         ),
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(8),
       ),
       filled: true,
       fillColor: AppColors().containerBackgroundColor,
@@ -126,23 +124,33 @@ $name''';
   Widget build(BuildContext context) {
     return Container(
       width: 600,
-      margin: const EdgeInsets.symmetric(vertical: 40),
+      margin: const EdgeInsets.symmetric(vertical: 32),
       child: Form(
         key: _formKey,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            Text(
+              'Prefer a draft? Fill this in — it opens your email app with the message ready.',
+              style: TextStyle(
+                color: AppColors().textColor,
+                fontSize: 13,
+                height: 1.4,
+              ),
+            ),
+            const SizedBox(height: 16),
             TextFormField(
               controller: _nameController,
               decoration: _getInputDecoration('Name'),
-              style: TextStyle(color: AppColors().textColor),
-              validator: (value) => value!.isEmpty ? 'Enter your name' : null,
+              style: TextStyle(color: AppColors().whiteColor),
+              validator: (value) =>
+                  value == null || value.isEmpty ? 'Enter your name' : null,
             ),
             const SizedBox(height: 20),
             TextFormField(
               controller: _emailController,
               decoration: _getInputDecoration('Email'),
-              style: TextStyle(color: AppColors().textColor),
+              style: TextStyle(color: AppColors().whiteColor),
               keyboardType: TextInputType.emailAddress,
               validator: (value) {
                 if (value == null || value.isEmpty) {
@@ -158,9 +166,10 @@ $name''';
             TextFormField(
               controller: _messageController,
               decoration: _getInputDecoration('Message'),
-              style: TextStyle(color: AppColors().textColor),
+              style: TextStyle(color: AppColors().whiteColor),
               maxLines: 5,
-              validator: (value) => value!.isEmpty ? 'Enter a message' : null,
+              validator: (value) =>
+                  value == null || value.isEmpty ? 'Enter a message' : null,
             ),
             const SizedBox(height: 30),
             Center(
@@ -168,7 +177,7 @@ $name''';
                 valueListenable: _isSending,
                 builder: (context, isSending, child) {
                   return CustomOutlinedButton(
-                    text: 'Send Message',
+                    text: 'Open in email app',
                     onPressed: _submitForm,
                     isLoading: isSending,
                   );
@@ -185,12 +194,12 @@ $name''';
                     Center(
                       child: Text(
                         statusMessage,
+                        textAlign: TextAlign.center,
                         style: TextStyle(
-                          color: statusMessage.contains('Opening') || 
-                                 statusMessage.contains('success')
-                            ? AppColors().secondaryColor
-                            : Colors.red,
-                          fontSize: 14,
+                          color: statusMessage.contains('Opening')
+                              ? AppColors().secondaryColor
+                              : Colors.red,
+                          fontSize: 13,
                         ),
                       ),
                     ),

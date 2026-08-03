@@ -25,8 +25,7 @@ class _PortfolioProjectState extends State<PortfolioProject>
     with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<double> _animation;
-  final ValueNotifier<bool> _isHoveredNotifier = ValueNotifier(false);
-  late final VoidCallback _hoverListener;
+  bool _isFlipped = false;
 
   @override
   void initState() {
@@ -39,56 +38,49 @@ class _PortfolioProjectState extends State<PortfolioProject>
       parent: _controller,
       curve: Curves.easeInOut,
     ));
-    _hoverListener = () {
-      if (_isHoveredNotifier.value) {
-        _controller.forward();
-      } else {
-        _controller.reverse();
-      }
-    };
-    _isHoveredNotifier.addListener(_hoverListener);
   }
 
   @override
   void dispose() {
-    _isHoveredNotifier.removeListener(_hoverListener);
-    _isHoveredNotifier.dispose();
     _controller.dispose();
     super.dispose();
   }
 
-  void _onEnter(PointerEvent details) {
-    _isHoveredNotifier.value = true;
-  }
-
-  void _onExit(PointerEvent details) {
-    _isHoveredNotifier.value = false;
+  void _toggleFlip() {
+    if (_isFlipped) {
+      _controller.reverse();
+    } else {
+      _controller.forward();
+    }
+    _isFlipped = !_isFlipped;
   }
 
   @override
   Widget build(BuildContext context) {
-    return MouseRegion(
-      onEnter: _onEnter,
-      onExit: _onExit,
-      child: AnimatedBuilder(
-        animation: _animation,
-        builder: (context, child) {
-          final isFront = _animation.value < 0.5;
-          final angle = _animation.value * 3.1416;
-          return Transform(
-            alignment: Alignment.center,
-            transform: Matrix4.identity()
-              ..setEntry(3, 2, 0.001)
-              ..rotateY(angle),
-            child: isFront
-                ? _buildFront()
-                : Transform(
-                    alignment: Alignment.center,
-                    transform: Matrix4.identity()..rotateY(3.1416),
-                    child: _buildBack(),
-                  ),
-          );
-        },
+    return GestureDetector(
+      onTap: _toggleFlip,
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        child: AnimatedBuilder(
+          animation: _animation,
+          builder: (context, child) {
+            final isFront = _animation.value < 0.5;
+            final angle = _animation.value * 3.1416;
+            return Transform(
+              alignment: Alignment.center,
+              transform: Matrix4.identity()
+                ..setEntry(3, 2, 0.001)
+                ..rotateY(angle),
+              child: isFront
+                  ? _buildFront()
+                  : Transform(
+                      alignment: Alignment.center,
+                      transform: Matrix4.identity()..rotateY(3.1416),
+                      child: _buildBack(),
+                    ),
+            );
+          },
+        ),
       ),
     );
   }
@@ -100,10 +92,12 @@ class _PortfolioProjectState extends State<PortfolioProject>
       decoration: BoxDecoration(
         color: AppColors().containerBackgroundColor,
         borderRadius: BorderRadius.circular(10),
+        border: Border.all(
+          color: AppColors().textColor.withOpacity(0.12),
+        ),
       ),
       child: Stack(
         children: [
-          // Image
           ClipRRect(
             borderRadius: BorderRadius.circular(10),
             child: widget.imagePath.endsWith('.svg')
@@ -119,7 +113,6 @@ class _PortfolioProjectState extends State<PortfolioProject>
                     height: double.infinity,
                     fit: BoxFit.cover,
                     errorBuilder: (context, error, stackTrace) {
-                      // Fallback to a placeholder if image fails to load
                       return Container(
                         color: AppColors().containerBackgroundColor,
                         child: Icon(
@@ -131,28 +124,48 @@ class _PortfolioProjectState extends State<PortfolioProject>
                     },
                   ),
           ),
-          // Project Name Container at bottom
           Positioned(
             bottom: 0,
             left: 0,
             right: 0,
             child: Container(
-              padding: const EdgeInsets.symmetric(vertical: 15),
+              padding: const EdgeInsets.fromLTRB(12, 16, 12, 14),
               decoration: BoxDecoration(
-                color: AppColors().containerBackgroundColor.withOpacity(0.9),
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    AppColors().containerBackgroundColor.withOpacity(0),
+                    AppColors().containerBackgroundColor.withOpacity(0.95),
+                  ],
+                ),
                 borderRadius: const BorderRadius.only(
                   bottomLeft: Radius.circular(10),
                   bottomRight: Radius.circular(10),
                 ),
               ),
-              child: Text(
-                widget.projectName,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: AppColors().whiteColor,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w500,
-                ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    widget.projectName,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: AppColors().whiteColor,
+                      fontSize: 17,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Tap for details',
+                    style: TextStyle(
+                      color: AppColors().textColor,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w400,
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
@@ -166,48 +179,62 @@ class _PortfolioProjectState extends State<PortfolioProject>
       width: 300,
       height: 300,
       decoration: BoxDecoration(
-        color: AppColors().secondaryColor,
+        color: AppColors().containerBackgroundColor,
         borderRadius: BorderRadius.circular(10),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.1),
-            blurRadius: 8,
-            offset: Offset(0, 4),
-          ),
-        ],
+        border: Border.all(
+          color: AppColors().secondaryColor.withOpacity(0.5),
+        ),
       ),
       child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
         children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    widget.projectName,
+                    style: TextStyle(
+                      color: AppColors().secondaryColor,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+                Icon(
+                  Icons.close,
+                  size: 18,
+                  color: AppColors().textColor,
+                ),
+              ],
+            ),
+          ),
           Expanded(
             child: Padding(
-              padding: const EdgeInsets.all(24.0),
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
               child: SingleChildScrollView(
                 child: Text(
                   widget.description,
                   style: TextStyle(
                     color: AppColors().whiteColor,
-                    fontSize: 16,
+                    fontSize: 13,
                     fontWeight: FontWeight.w400,
+                    height: 1.45,
                   ),
-                  textAlign: TextAlign.center,
                 ),
               ),
             ),
           ),
-          if (widget.appLinks != null && widget.appLinks!.isNotEmpty) ...[
+          if (widget.appLinks != null && widget.appLinks!.isNotEmpty)
             Padding(
-              padding: const EdgeInsets.only(bottom: 16.0),
+              padding: const EdgeInsets.only(bottom: 14),
               child: Wrap(
                 spacing: 8,
                 runSpacing: 8,
                 alignment: WrapAlignment.center,
-                children: widget.appLinks!.map((link) {
-                  return _buildPlatformIconButton(link);
-                }).toList(),
+                children: widget.appLinks!.map(_buildPlatformIconButton).toList(),
               ),
             ),
-          ],
         ],
       ),
     );
@@ -216,10 +243,10 @@ class _PortfolioProjectState extends State<PortfolioProject>
   Widget _buildPlatformIconButton(String link) {
     final isPlayStore = link.contains('play.google.com');
     final isAppStore = link.contains('apps.apple.com');
-    
-    IconData iconData;
-    String tooltip;
-    
+
+    final IconData iconData;
+    final String tooltip;
+
     if (isPlayStore) {
       iconData = Icons.android;
       tooltip = 'Google Play Store';
@@ -230,7 +257,7 @@ class _PortfolioProjectState extends State<PortfolioProject>
       iconData = Icons.link;
       tooltip = 'View App';
     }
-    
+
     return Tooltip(
       message: tooltip,
       child: Material(
@@ -249,13 +276,10 @@ class _PortfolioProjectState extends State<PortfolioProject>
           borderRadius: BorderRadius.circular(8),
           child: Container(
             padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(8),
-            ),
             child: Icon(
               iconData,
               color: AppColors().secondaryColor,
-              size: 24,
+              size: 22,
             ),
           ),
         ),

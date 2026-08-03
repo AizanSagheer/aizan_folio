@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import '../../utils/colors.dart';
-import '../../utils/images.dart';
+import 'about_content.dart';
 import 'rectangle_painter.dart';
+import 'section_title.dart';
+import 'stats_row.dart';
+import '../../utils/images.dart';
 
 class DashboardAboutSection extends StatelessWidget {
   final GlobalKey aboutKey;
@@ -11,68 +14,57 @@ class DashboardAboutSection extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        Center(
-          child: Text('About Me',
-              style: TextStyle(
-                color: AppColors().whiteColor,
-                fontSize: 30,
-                fontWeight: FontWeight.w500,
-              )),
-        ),
-        SizedBox(height: 20),
-        Text(
-          'Programmer of visual things. Interpolation enthusiast. Matrix advocate. Professional amateur. Able to create bugs in many languages',
-          style: TextStyle(
-            color: AppColors().whiteColor,
-            fontSize: 16,
-            fontWeight: FontWeight.w500,
+        const SectionTitle(title: 'About Me'),
+        const SizedBox(height: 16),
+        ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 640),
+          child: Text(
+            AboutContent.tagline,
+            style: TextStyle(
+              color: AppColors().textColor,
+              fontSize: 16,
+              height: 1.5,
+            ),
+            textAlign: TextAlign.center,
           ),
-          textAlign: TextAlign.center,
         ),
-        SizedBox(height: 150),
+        const SizedBox(height: 64),
         Container(
           key: aboutKey,
-          constraints: BoxConstraints(maxWidth: 800),
+          constraints: const BoxConstraints(maxWidth: 960),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               SizedBox(
-                width: 450.0,
-                height: 400.0,
+                width: 420,
+                height: 380,
                 child: Stack(
                   alignment: Alignment.center,
                   clipBehavior: Clip.none,
                   children: [
-                    RectangleSvgWidget(
-                      width: 400.0,
-                      height: 370.0,
+                    const RectangleSvgWidget(
+                      width: 380,
+                      height: 350,
                     ),
                     Positioned(
-                      bottom: 18.0,
+                      bottom: 12,
                       child: Image.asset(
                         AppImages.aizan,
-                        height: 450.0,
-                        width: 450.0,
+                        height: 420,
+                        width: 420,
                       ),
                     ),
                   ],
                 ),
               ),
-              SizedBox(width: 40.0),
-              Expanded(
-                child: Text(
-                  "I'm a Flutter developer with 5 years of experience building cross-platform apps for Android, iOS, web, Windows, and macOS. I specialise in clean design patterns, robust optimisation, and creating smooth, reliable user experiences — from IoT integrations and real-time sockets to secure payments with Stripe, Google Pay, and Apple Pay. I've scaled and migrated native Android apps to Flutter, implemented offline-first functionality with Hive, and fine-tuned performance to cut crashes and render times by up to 60%. I believe in writing secure, maintainable code, using modern tools like DevTools, Fastlane, FFI, and native Kotlin when needed. I love working with cross-functional teams to deliver polished apps that users trust — and I'm always learning to keep my skills sharp.",
-                  style: TextStyle(
-                    color: AppColors().whiteColor,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ),
+              const SizedBox(width: 48),
+              const Expanded(child: AboutContent()),
             ],
           ),
         ),
-        SizedBox(height: 150),
+        const SizedBox(height: 48),
+        const StatsRow(),
+        const SizedBox(height: 80),
       ],
     );
   }
