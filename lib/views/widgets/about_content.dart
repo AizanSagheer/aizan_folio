@@ -11,7 +11,7 @@ class AboutContent extends StatelessWidget {
       'Flutter developer shipping reliable cross-platform apps — focused on performance, payments, and production-ready UX.';
 
   static const List<String> bullets = [
-    '6 years building apps across Android, iOS, web, Windows, and macOS',
+    '6+ years building apps across Android, iOS, web, Windows, and macOS',
     'Hands-on with IoT integrations, real-time sockets, and payments (Stripe, Google Pay, Apple Pay)',
     'Migrated native Android apps to Flutter; offline-first with Hive',
     'Cut crashes and render times by up to 60% through targeted performance work',

@@ -37,7 +37,7 @@ class StatsRow extends StatelessWidget {
 
   List<Widget> _items({required bool compact}) {
     return [
-      StatItem(count: '5+', label: 'Years of\nExperience', compact: compact),
+      StatItem(count: '6+', label: 'Years of\nExperience', compact: compact),
       _divider(compact),
       StatItem(count: '20+', label: 'Apps\nshipped', compact: compact),
       _divider(compact),
