@@ -90,7 +90,7 @@ class _PortfolioProjectState extends State<PortfolioProject>
       width: 300,
       height: 300,
       decoration: BoxDecoration(
-        color: AppColors().containerBackgroundColor,
+        color: AppColors().surfaceSolid,
         borderRadius: BorderRadius.circular(10),
         border: Border.all(
           color: AppColors().textColor.withOpacity(0.12),
@@ -114,7 +114,7 @@ class _PortfolioProjectState extends State<PortfolioProject>
                     fit: BoxFit.cover,
                     errorBuilder: (context, error, stackTrace) {
                       return Container(
-                        color: AppColors().containerBackgroundColor,
+                        color: AppColors().surfaceSolid,
                         child: Icon(
                           Icons.image_not_supported,
                           color: AppColors().whiteColor,
@@ -179,7 +179,7 @@ class _PortfolioProjectState extends State<PortfolioProject>
       width: 300,
       height: 300,
       decoration: BoxDecoration(
-        color: AppColors().containerBackgroundColor,
+        color: AppColors().surfaceSolid,
         borderRadius: BorderRadius.circular(10),
         border: Border.all(
           color: AppColors().secondaryColor.withOpacity(0.5),

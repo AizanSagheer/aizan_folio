@@ -6,12 +6,17 @@ class DashboardDrawer extends StatelessWidget {
   final VoidCallback onAboutPressed;
   final VoidCallback onPortfolioPressed;
   final VoidCallback onContactPressed;
+  final VoidCallback? onServicesPressed;
+  final VoidCallback? onHirePressed;
+
   const DashboardDrawer({
     super.key,
     required this.onHomePressed,
     required this.onAboutPressed,
     required this.onPortfolioPressed,
     required this.onContactPressed,
+    this.onServicesPressed,
+    this.onHirePressed,
   });
 
   @override
@@ -24,39 +29,34 @@ class DashboardDrawer extends StatelessWidget {
           children: [
             DrawerHeader(
               decoration: BoxDecoration(
-                color: AppColors().secondaryColor,
+                gradient: AppColors().accentGradient,
               ),
-              child: Text(
+              child: const Text(
                 'Aizan.',
                 style: TextStyle(
                   color: Colors.white,
-                  fontSize: 24,
+                  fontSize: 28,
                   fontWeight: FontWeight.bold,
                 ),
               ),
             ),
-            ListTile(
-              title: const Text('Home', style: TextStyle(color: Colors.white)),
-              onTap: onHomePressed,
-            ),
-            ListTile(
-              title:
-                  const Text('About me', style: TextStyle(color: Colors.white)),
-              onTap: onAboutPressed,
-            ),
-            ListTile(
-              title: const Text('Portfolio',
-                  style: TextStyle(color: Colors.white)),
-              onTap: onPortfolioPressed,
-            ),
-            ListTile(
-              title: const Text('Contact me',
-                  style: TextStyle(color: Colors.white)),
-              onTap: onContactPressed,
-            ),
+            _tile('Home', onHomePressed),
+            if (onServicesPressed != null)
+              _tile('Services', onServicesPressed!),
+            _tile('About me', onAboutPressed),
+            _tile('Portfolio', onPortfolioPressed),
+            _tile('Contact me', onContactPressed),
+            if (onHirePressed != null) _tile('Hire Me', onHirePressed!),
           ],
         ),
       ),
+    );
+  }
+
+  Widget _tile(String label, VoidCallback onTap) {
+    return ListTile(
+      title: Text(label, style: TextStyle(color: AppColors().whiteColor)),
+      onTap: onTap,
     );
   }
 }

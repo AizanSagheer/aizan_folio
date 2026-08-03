@@ -3,7 +3,6 @@ import 'package:url_launcher/url_launcher.dart';
 import '../controllers/dashboard_controller.dart';
 import '../utils/colors.dart';
 import '../utils/external_links.dart';
-import '../utils/images.dart';
 import '../models/portfolio_project.dart' as model;
 import 'widgets/about_content.dart';
 import 'widgets/contact_form_widget.dart';
@@ -12,14 +11,15 @@ import 'widgets/app_bar.dart';
 import 'widgets/skill_item.dart';
 import 'widgets/portfolio_project.dart';
 import 'widgets/custom_outlined_button.dart';
+import 'widgets/custom_filled_button.dart';
 import 'widgets/responsive_widget.dart';
 import 'widgets/profile_photo_with_circle.dart';
-import 'widgets/rectangle_painter.dart';
 import 'widgets/dashboard_drawer.dart';
 import 'widgets/section_title.dart';
 import 'widgets/social_icons_row.dart';
 import 'widgets/stats_row.dart';
 import 'widgets/horizontal_section.dart';
+import 'widgets/services_section.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
@@ -32,17 +32,18 @@ class _DashboardScreenState extends State<DashboardScreen> {
   final ScrollController _scrollController = ScrollController();
   final ScrollController _skillsScrollController = ScrollController();
   final ScrollController _portfolioScrollController = ScrollController();
-  final GlobalKey homeKey = GlobalKey();
   final GlobalKey aboutKey = GlobalKey();
+  final GlobalKey servicesKey = GlobalKey();
   final GlobalKey portfolioKey = GlobalKey();
   final GlobalKey contactKey = GlobalKey();
   final ValueNotifier<bool> isDownloadingNotifier = ValueNotifier(false);
+  String _selectedPortfolioFilter = 'All';
 
   void scrollToSection(GlobalKey key) {
-    final context = key.currentContext;
-    if (context != null) {
+    final ctx = key.currentContext;
+    if (ctx != null) {
       Scrollable.ensureVisible(
-        context,
+        ctx,
         duration: const Duration(milliseconds: 800),
         curve: Curves.easeInOut,
       );
@@ -66,27 +67,97 @@ class _DashboardScreenState extends State<DashboardScreen> {
     }
   }
 
-  Widget _buildPortfolioWithCategories(List<model.PortfolioProject> projects) {
-    final Map<String, List<model.PortfolioProject>> groupedProjects = {};
-    final List<model.PortfolioProject> uncategorizedProjects = [];
-
-    for (final project in projects) {
-      if (project.category != null && project.category!.isNotEmpty) {
-        groupedProjects.putIfAbsent(project.category!, () => []).add(project);
-      } else {
-        uncategorizedProjects.add(project);
+  List<String> _portfolioFilters(List<model.PortfolioProject> projects) {
+    final cats = <String>{};
+    for (final p in projects) {
+      if (p.category != null && p.category!.isNotEmpty) {
+        cats.add(p.category!);
       }
+    }
+    return ['All', ...cats];
+  }
+
+  List<model.PortfolioProject> _filteredProjects(
+      List<model.PortfolioProject> projects) {
+    if (_selectedPortfolioFilter == 'All') return projects;
+    return projects
+        .where((p) => p.category == _selectedPortfolioFilter)
+        .toList();
+  }
+
+  Widget _buildPortfolioFilters(List<model.PortfolioProject> projects,
+      {bool compact = false}) {
+    final filters = _portfolioFilters(projects);
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        children: [
+          for (final filter in filters) ...[
+            _FilterChip(
+              label: filter,
+              selected: _selectedPortfolioFilter == filter,
+              compact: compact,
+              onTap: () => setState(() => _selectedPortfolioFilter = filter),
+            ),
+            SizedBox(width: compact ? 10 : 16),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPortfolioGrid(List<model.PortfolioProject> projects) {
+    final filtered = _filteredProjects(projects);
+    if (filtered.isEmpty) {
+      return Padding(
+        padding: const EdgeInsets.all(24),
+        child: Text(
+          'No projects in this category yet.',
+          style: TextStyle(color: AppColors().textMuted),
+        ),
+      );
+    }
+
+    final Map<String, List<model.PortfolioProject>> grouped = {};
+    final List<model.PortfolioProject> uncategorized = [];
+    for (final project in filtered) {
+      if (project.category != null &&
+          project.category!.isNotEmpty &&
+          _selectedPortfolioFilter == 'All') {
+        grouped.putIfAbsent(project.category!, () => []).add(project);
+      } else if (project.category == null || project.category!.isEmpty) {
+        uncategorized.add(project);
+      } else {
+        uncategorized.add(project);
+      }
+    }
+
+    if (_selectedPortfolioFilter != 'All') {
+      return Wrap(
+        spacing: 20,
+        runSpacing: 20,
+        alignment: WrapAlignment.center,
+        children: [
+          for (final project in filtered)
+            PortfolioProject(
+              imagePath: project.imagePath,
+              projectName: project.projectName,
+              description: project.description,
+              appLinks: project.appLinks,
+            ),
+        ],
+      );
     }
 
     return Column(
       children: [
-        if (uncategorizedProjects.isNotEmpty)
+        if (uncategorized.isNotEmpty)
           Wrap(
             spacing: 20,
             runSpacing: 20,
             alignment: WrapAlignment.center,
             children: [
-              for (final project in uncategorizedProjects)
+              for (final project in uncategorized)
                 PortfolioProject(
                   imagePath: project.imagePath,
                   projectName: project.projectName,
@@ -95,20 +166,25 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ),
             ],
           ),
-        for (final entry in groupedProjects.entries) ...[
-          SizedBox(
-            height: uncategorizedProjects.isNotEmpty ||
-                    groupedProjects.keys.first != entry.key
-                ? 48
-                : 0,
+        for (final entry in grouped.entries) ...[
+          const SizedBox(height: 40),
+          Text(
+            entry.key,
+            style: TextStyle(
+              color: AppColors().whiteColor,
+              fontSize: 20,
+              fontWeight: FontWeight.w600,
+            ),
           ),
-          _CategoryHeader(
-            title: entry.key,
-            subtitle: entry.key == 'Precious Metals Trading Platform'
-                ? 'A suite of live-rate trading apps for bullion markets — shared architecture, alerts, and real-time updates.'
-                : null,
-          ),
-          const SizedBox(height: 24),
+          if (entry.key == 'Precious Metals Trading Platform') ...[
+            const SizedBox(height: 8),
+            Text(
+              'A suite of live-rate trading apps for bullion markets.',
+              style: TextStyle(color: AppColors().textMuted, fontSize: 13),
+              textAlign: TextAlign.center,
+            ),
+          ],
+          const SizedBox(height: 20),
           Wrap(
             spacing: 20,
             runSpacing: 20,
@@ -130,20 +206,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   List<Widget> _buildPortfolioHorizontalList(
       List<model.PortfolioProject> projects) {
-    final Map<String, List<model.PortfolioProject>> groupedProjects = {};
-    final List<model.PortfolioProject> uncategorizedProjects = [];
-
-    for (final project in projects) {
-      if (project.category != null && project.category!.isNotEmpty) {
-        groupedProjects.putIfAbsent(project.category!, () => []).add(project);
-      } else {
-        uncategorizedProjects.add(project);
-      }
-    }
-
-    final List<Widget> widgets = [];
-
-    for (final project in uncategorizedProjects) {
+    final filtered = _filteredProjects(projects);
+    final widgets = <Widget>[];
+    for (final project in filtered) {
       widgets.add(PortfolioProject(
         imagePath: project.imagePath,
         projectName: project.projectName,
@@ -152,19 +217,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
       ));
       widgets.add(const SizedBox(width: 16));
     }
-
-    for (final entry in groupedProjects.entries) {
-      for (final project in entry.value) {
-        widgets.add(PortfolioProject(
-          imagePath: project.imagePath,
-          projectName: project.projectName,
-          description: project.description,
-          appLinks: project.appLinks,
-        ));
-        widgets.add(const SizedBox(width: 16));
-      }
-    }
-
     return widgets;
   }
 
@@ -173,131 +225,162 @@ class _DashboardScreenState extends State<DashboardScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Hello, I am',
+          'Hi I am',
           style: TextStyle(
             color: AppColors().textColor,
-            fontSize: isMobile ? 16 : 20,
-            fontWeight: FontWeight.w400,
-          ),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          'Aizan Sagheer',
-          style: TextStyle(
-            color: AppColors().whiteColor,
-            fontSize: isMobile ? 36 : 52,
-            fontWeight: FontWeight.w700,
-            height: 1.15,
-            letterSpacing: -0.5,
+            fontSize: isMobile ? 18 : 24,
+            fontWeight: FontWeight.w600,
+            letterSpacing: 0.7,
           ),
         ),
         const SizedBox(height: 8),
         Text(
-          'Flutter Developer',
+          'Aizan Sagheer',
           style: TextStyle(
-            color: AppColors().secondaryColor,
-            fontSize: isMobile ? 20 : 26,
-            fontWeight: FontWeight.w500,
+            color: AppColors().textMuted,
+            fontSize: isMobile ? 24 : 28,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 0.8,
           ),
         ),
-        const SizedBox(height: 14),
-        ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 440),
+        const SizedBox(height: 12),
+        ShaderMask(
+          blendMode: BlendMode.srcIn,
+          shaderCallback: (bounds) =>
+              AppColors().titleGradient.createShader(bounds),
           child: Text(
-            'Building polished cross-platform apps for Android, iOS, and web — with a focus on performance and reliability.',
+            'Flutter Developer',
+            softWrap: true,
             style: TextStyle(
-              color: AppColors().textColor,
-              fontSize: isMobile ? 14 : 16,
-              fontWeight: FontWeight.w400,
-              height: 1.5,
+              color: AppColors().whiteColor,
+              fontSize: isMobile ? 34 : 64,
+              fontWeight: FontWeight.w900,
+              letterSpacing: isMobile ? 0.8 : 1.5,
+              height: 1.15,
             ),
           ),
         ),
         SizedBox(height: isMobile ? 16 : 24),
         const SocialIconsRow(),
-        SizedBox(height: isMobile ? 16 : 28),
-        ValueListenableBuilder<bool>(
-          valueListenable: isDownloadingNotifier,
-          builder: (context, isDownloading, _) {
-            return CustomOutlinedButton(
-              text: 'Download CV',
-              onPressed: downloadCV,
-              isLoading: isDownloading,
-            );
-          },
+        SizedBox(height: isMobile ? 24 : 40),
+        Wrap(
+          spacing: 12,
+          runSpacing: 12,
+          children: [
+            CustomFilledButton(
+              text: 'Hire Me',
+              fontSize: isMobile ? 15 : 18,
+              padding: EdgeInsets.symmetric(
+                horizontal: isMobile ? 28 : 40,
+                vertical: isMobile ? 12 : 12,
+              ),
+              onPressed: () => scrollToSection(contactKey),
+            ),
+            ValueListenableBuilder<bool>(
+              valueListenable: isDownloadingNotifier,
+              builder: (context, isDownloading, _) {
+                return CustomOutlinedButton(
+                  text: 'Download CV',
+                  fontSize: isMobile ? 15 : 18,
+                  padding: EdgeInsets.symmetric(
+                    horizontal: isMobile ? 28 : 40,
+                    vertical: isMobile ? 12 : 12,
+                  ),
+                  onPressed: downloadCV,
+                  isLoading: isDownloading,
+                );
+              },
+            ),
+          ],
         ),
+        SizedBox(height: isMobile ? 28 : 48),
+        StatsRow(isMobile: isMobile),
       ],
     );
   }
 
-  Widget _buildContactBlock() {
+  Widget _buildContactBlock({bool isMobile = false}) {
     return Container(
       key: contactKey,
+      width: double.infinity,
       child: Column(
         children: [
-          const SectionTitle(title: 'Contact Me'),
-          const SizedBox(height: 20),
-          Text(
-            'Open to roles and collaborations — happy to chat.',
-            style: TextStyle(
-              color: AppColors().textColor,
-              fontSize: 16,
-              fontWeight: FontWeight.w400,
-            ),
-            textAlign: TextAlign.center,
+          SectionTitle(
+            title: 'Contact me',
+            fontSize: isMobile ? 28 : 40,
+            subtitle: 'Open to roles and collaborations — happy to chat.',
           ),
-          const SizedBox(height: 28),
-          Center(
-            child: CustomOutlinedButton(
-              text: 'Email me directly',
-              onPressed: () async {
-                final Uri emailUri = Uri(
-                  scheme: 'mailto',
-                  path: ExternalLinks.email,
-                );
-                if (await canLaunchUrl(emailUri)) {
-                  await launchUrl(emailUri);
-                }
-              },
+          const ContactFormWidget(),
+          const SizedBox(height: 8),
+          Text(
+            'Or',
+            style: TextStyle(color: AppColors().textMuted, fontSize: 14),
+          ),
+          const SizedBox(height: 16),
+          CustomOutlinedButton(
+            text: 'Email me directly',
+            padding: EdgeInsets.symmetric(
+              horizontal: isMobile ? 24 : 40,
+              vertical: 12,
             ),
+            onPressed: () async {
+              final Uri emailUri = Uri(
+                scheme: 'mailto',
+                path: ExternalLinks.email,
+              );
+              if (await canLaunchUrl(emailUri)) {
+                await launchUrl(emailUri);
+              }
+            },
           ),
           const SizedBox(height: 12),
           Text(
             ExternalLinks.email,
-            style: TextStyle(
-              color: AppColors().textColor,
-              fontSize: 13,
-            ),
+            textAlign: TextAlign.center,
+            style: TextStyle(color: AppColors().textMuted, fontSize: 13),
           ),
-          const SizedBox(height: 28),
-          Text(
-            'Or',
-            style: TextStyle(
-              color: AppColors().textColor,
-              fontSize: 14,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-          const ContactFormWidget(),
-          const SizedBox(height: 24),
+          const SizedBox(height: 40),
         ],
       ),
     );
   }
 
-  BoxDecoration get _pageAtmosphere => BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            AppColors().atmosphereColor,
-            AppColors().primaryColor,
-            AppColors().primaryColor,
-            AppColors().atmosphereColor.withOpacity(0.85),
-          ],
-          stops: const [0.0, 0.18, 0.72, 1.0],
-        ),
-      );
+  Widget _buildDrawer() {
+    return DashboardDrawer(
+      onHomePressed: () {
+        Navigator.of(context).pop();
+        _scrollController.animateTo(0,
+            duration: const Duration(milliseconds: 800),
+            curve: Curves.easeInOut);
+      },
+      onServicesPressed: () {
+        Navigator.of(context).pop();
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          scrollToSection(servicesKey);
+        });
+      },
+      onAboutPressed: () {
+        Navigator.of(context).pop();
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          scrollToSection(aboutKey);
+        });
+      },
+      onPortfolioPressed: () {
+        Navigator.of(context).pop();
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          scrollToSection(portfolioKey);
+        });
+      },
+      onContactPressed: () {
+        Navigator.of(context).pop();
+        scrollToSection(contactKey);
+      },
+      onHirePressed: () {
+        Navigator.of(context).pop();
+        scrollToSection(contactKey);
+      },
+    );
+  }
 
   @override
   void dispose() {
@@ -314,51 +397,25 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final useCompactNav = width < 1100;
     final skills = _controller.getSkills();
     final projects = _controller.getProjects();
+    final services = _controller.getServices();
 
     return Scaffold(
       backgroundColor: AppColors().primaryColor,
       appBar: CustomAppBar(
         onHomePressed: () {
-          _scrollController.animateTo(
-            0,
-            duration: const Duration(milliseconds: 800),
-            curve: Curves.easeInOut,
-          );
+          _scrollController.animateTo(0,
+              duration: const Duration(milliseconds: 800),
+              curve: Curves.easeInOut);
         },
+        onServicesPressed: () => scrollToSection(servicesKey),
         onAboutPressed: () => scrollToSection(aboutKey),
         onPortfolioPressed: () => scrollToSection(portfolioKey),
         onContactPressed: () => scrollToSection(contactKey),
+        onHirePressed: () => scrollToSection(contactKey),
       ),
-      drawer: useCompactNav
-          ? DashboardDrawer(
-              onHomePressed: () {
-                Navigator.of(context).pop();
-                _scrollController.animateTo(
-                  0,
-                  duration: const Duration(milliseconds: 800),
-                  curve: Curves.easeInOut,
-                );
-              },
-              onAboutPressed: () {
-                Navigator.of(context).pop();
-                WidgetsBinding.instance.addPostFrameCallback((_) {
-                  scrollToSection(aboutKey);
-                });
-              },
-              onPortfolioPressed: () {
-                Navigator.of(context).pop();
-                WidgetsBinding.instance.addPostFrameCallback((_) {
-                  scrollToSection(portfolioKey);
-                });
-              },
-              onContactPressed: () {
-                Navigator.of(context).pop();
-                scrollToSection(contactKey);
-              },
-            )
-          : null,
-      body: DecoratedBox(
-        decoration: _pageAtmosphere,
+      drawer: useCompactNav ? _buildDrawer() : null,
+      body: ColoredBox(
+        color: AppColors().primaryColor,
         child: ResponsiveWidget(
           desktop: SingleChildScrollView(
             controller: _scrollController,
@@ -368,8 +425,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   padding: const EdgeInsets.symmetric(horizontal: 48),
                   child: Column(
                     children: [
-                      const SizedBox(height: 72),
-                      // Hero — brand first, no stats
+                      const SizedBox(height: 48),
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
@@ -378,113 +434,87 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           const ProfilePhotoWithCircle(),
                         ],
                       ),
-                      const SizedBox(height: 100),
-
-                      // About
-                      const SectionTitle(title: 'About Me'),
-                      const SizedBox(height: 16),
-                      ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 640),
-                        child: Text(
-                          AboutContent.tagline,
-                          style: TextStyle(
-                            color: AppColors().textColor,
-                            fontSize: 16,
-                            fontWeight: FontWeight.w400,
-                            height: 1.5,
-                          ),
-                          textAlign: TextAlign.center,
-                        ),
+                      const SizedBox(height: 120),
+                      Container(
+                        key: servicesKey,
+                        child: ServicesSection(services: services),
                       ),
-                      const SizedBox(height: 64),
+                      const SizedBox(height: 120),
+                      SectionTitle(
+                        title: 'About Me',
+                        subtitle: AboutContent.tagline,
+                      ),
+                      const SizedBox(height: 40),
                       Container(
                         key: aboutKey,
-                        constraints: const BoxConstraints(maxWidth: 960),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                        constraints: const BoxConstraints(maxWidth: 760),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
-                            SizedBox(
-                              width: 420,
-                              height: 380,
-                              child: Stack(
-                                alignment: Alignment.center,
-                                clipBehavior: Clip.none,
-                                children: [
-                                  const RectangleSvgWidget(
-                                    width: 380,
-                                    height: 350,
-                                  ),
-                                  Positioned(
-                                    bottom: 12,
-                                    child: Image.asset(
-                                      AppImages.aizan,
-                                      height: 420,
-                                      width: 420,
-                                    ),
-                                  ),
-                                ],
-                              ),
+                            const AboutContent(),
+                            const SizedBox(height: 28),
+                            ValueListenableBuilder<bool>(
+                              valueListenable: isDownloadingNotifier,
+                              builder: (context, isDownloading, _) {
+                                return CustomFilledButton(
+                                  text: 'Download CV',
+                                  icon: Icons.download_rounded,
+                                  fontSize: 18,
+                                  onPressed: downloadCV,
+                                  isLoading: isDownloading,
+                                );
+                              },
                             ),
-                            const SizedBox(width: 48),
-                            const Expanded(child: AboutContent()),
                           ],
                         ),
                       ),
-                      const SizedBox(height: 48),
-                      // Stats relocated below About
-                      const StatsRow(),
-                      const SizedBox(height: 100),
-
-                      // Skills
-                      const SectionTitle(title: 'Skills'),
-                      const SizedBox(height: 36),
+                      const SizedBox(height: 72),
                       Wrap(
-                        spacing: 16,
-                        runSpacing: 16,
+                        spacing: 28,
+                        runSpacing: 28,
                         alignment: WrapAlignment.center,
                         children: [
                           for (final skill in skills)
                             SkillItem(
                               skillName: skill.skillName,
                               iconPath: skill.iconPath,
+                              percentage: skill.percentage.toDouble(),
                             ),
                         ],
                       ),
-                      const SizedBox(height: 100),
-
-                      // Portfolio
+                      const SizedBox(height: 120),
                       Container(
                         key: portfolioKey,
                         child: Column(
                           children: [
                             const SectionTitle(title: 'Portfolio'),
-                            const SizedBox(height: 12),
-                            Text(
-                              'Selected apps I\'ve shipped — tap a card for details and store links.',
-                              style: TextStyle(
-                                color: AppColors().textColor,
-                                fontSize: 15,
-                              ),
-                              textAlign: TextAlign.center,
-                            ),
+                            const SizedBox(height: 32),
+                            _buildPortfolioFilters(projects),
                             const SizedBox(height: 40),
-                            _buildPortfolioWithCategories(projects),
+                            _buildPortfolioGrid(projects),
                           ],
                         ),
                       ),
-                      const SizedBox(height: 100),
+                      const SizedBox(height: 120),
                       _buildContactBlock(),
                     ],
                   ),
                 ),
-                const FooterWidget(),
+                FooterWidget(
+                  onHomePressed: () => _scrollController.animateTo(0,
+                      duration: const Duration(milliseconds: 800),
+                      curve: Curves.easeInOut),
+                  onServicesPressed: () => scrollToSection(servicesKey),
+                  onAboutPressed: () => scrollToSection(aboutKey),
+                  onPortfolioPressed: () => scrollToSection(portfolioKey),
+                  onContactPressed: () => scrollToSection(contactKey),
+                ),
               ],
             ),
           ),
           mobile: SingleChildScrollView(
             controller: _scrollController,
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Padding(
                   padding:
@@ -492,93 +522,66 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 12),
                       _buildHeroIntro(isMobile: true),
                       const SizedBox(height: 28),
                       Center(
                         child: LayoutBuilder(
                           builder: (context, constraints) {
-                            final double photoSize =
-                                constraints.maxWidth * 0.72;
+                            final size = constraints.maxWidth * 0.72;
                             return ProfilePhotoWithCircle(
-                              imageSize: photoSize,
-                              circleSize: photoSize,
+                              imageSize: size,
+                              circleSize: size,
                             );
                           },
                         ),
                       ),
-                      const SizedBox(height: 48),
-
-                      // About
-                      const SectionTitle(title: 'About Me'),
-                      const SizedBox(height: 12),
-                      Text(
-                        AboutContent.tagline,
-                        style: TextStyle(
-                          color: AppColors().textColor,
-                          fontSize: 14,
-                          height: 1.5,
+                      const SizedBox(height: 64),
+                      Container(
+                        key: servicesKey,
+                        child: ServicesSection(
+                          services: services,
+                          isMobile: true,
                         ),
-                        textAlign: TextAlign.center,
                       ),
-                      const SizedBox(height: 28),
+                      const SizedBox(height: 64),
+                      SectionTitle(
+                        title: 'About Me',
+                        subtitle: AboutContent.tagline,
+                        fontSize: 28,
+                      ),
+                      const SizedBox(height: 24),
                       Container(
                         key: aboutKey,
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Center(
-                              child: LayoutBuilder(
-                                builder: (context, constraints) {
-                                  final double maxWidth = constraints.maxWidth;
-                                  final double rectWidth = maxWidth * 0.7;
-                                  final double rectHeight = rectWidth * 0.93;
-                                  final double photoSize = rectWidth * 1.1;
-                                  final double stackHeight =
-                                      rectHeight + (photoSize * 0.3);
-                                  return SizedBox(
-                                    width: rectWidth,
-                                    height: stackHeight,
-                                    child: Stack(
-                                      alignment: Alignment.center,
-                                      clipBehavior: Clip.none,
-                                      children: [
-                                        Positioned(
-                                          top: photoSize * 0.28,
-                                          child: RectangleSvgWidget(
-                                            width: rectWidth,
-                                            height: rectHeight,
-                                          ),
-                                        ),
-                                        Positioned(
-                                          bottom: 10,
-                                          child: Image.asset(
-                                            AppImages.aizan,
-                                            height: photoSize + 33,
-                                            width: photoSize,
-                                            fit: BoxFit.cover,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  );
-                                },
-                              ),
-                            ),
-                            const SizedBox(height: 24),
                             const AboutContent(isMobile: true),
+                            const SizedBox(height: 20),
+                            ValueListenableBuilder<bool>(
+                              valueListenable: isDownloadingNotifier,
+                              builder: (context, isDownloading, _) {
+                                return SizedBox(
+                                  width: double.infinity,
+                                  child: Center(
+                                    child: CustomFilledButton(
+                                      text: 'Download CV',
+                                      icon: Icons.download_rounded,
+                                      onPressed: downloadCV,
+                                      isLoading: isDownloading,
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
                           ],
                         ),
                       ),
-                      const SizedBox(height: 28),
-                      // Stats relocated below About
-                      const StatsRow(isMobile: true),
                       const SizedBox(height: 48),
-
-                      // Skills — horizontal scroll still works well for chips
                       HorizontalSection(
                         title: 'Skills',
-                        height: 180,
+                        titleFontSize: 28,
+                        height: 250,
                         controller: _skillsScrollController,
                         scrollbarTheme: ScrollbarThemeData(
                           thumbColor: WidgetStateProperty.all(
@@ -592,34 +595,55 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             SkillItem(
                               skillName: skill.skillName,
                               iconPath: skill.iconPath,
+                              percentage: skill.percentage.toDouble(),
                             ),
-                            const SizedBox(width: 12),
+                            const SizedBox(width: 16),
                           ],
                         ],
                       ),
                       const SizedBox(height: 48),
-
-                      // Portfolio — horizontal scroll on mobile
-                      HorizontalSection(
+                      Container(
                         key: portfolioKey,
-                        title: 'Portfolio',
-                        height: 320,
-                        controller: _portfolioScrollController,
-                        scrollbarTheme: ScrollbarThemeData(
-                          thumbColor: WidgetStateProperty.all(
-                            AppColors().secondaryColor,
-                          ),
-                          thickness: WidgetStateProperty.all(6),
-                          radius: const Radius.circular(8),
+                        width: double.infinity,
+                        child: Column(
+                          children: [
+                            const SectionTitle(
+                              title: 'Portfolio',
+                              fontSize: 28,
+                            ),
+                            const SizedBox(height: 20),
+                            _buildPortfolioFilters(projects, compact: true),
+                            const SizedBox(height: 20),
+                            SizedBox(
+                              height: 320,
+                              child: Scrollbar(
+                                controller: _portfolioScrollController,
+                                thumbVisibility: true,
+                                child: ListView(
+                                  controller: _portfolioScrollController,
+                                  scrollDirection: Axis.horizontal,
+                                  children:
+                                      _buildPortfolioHorizontalList(projects),
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
-                        children: _buildPortfolioHorizontalList(projects),
                       ),
                       const SizedBox(height: 48),
-                      _buildContactBlock(),
+                      _buildContactBlock(isMobile: true),
                     ],
                   ),
                 ),
-                const FooterWidget(),
+                FooterWidget(
+                  onHomePressed: () => _scrollController.animateTo(0,
+                      duration: const Duration(milliseconds: 800),
+                      curve: Curves.easeInOut),
+                  onServicesPressed: () => scrollToSection(servicesKey),
+                  onAboutPressed: () => scrollToSection(aboutKey),
+                  onPortfolioPressed: () => scrollToSection(portfolioKey),
+                  onContactPressed: () => scrollToSection(contactKey),
+                ),
               ],
             ),
           ),
@@ -629,41 +653,44 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 }
 
-class _CategoryHeader extends StatelessWidget {
-  final String title;
-  final String? subtitle;
+class _FilterChip extends StatelessWidget {
+  final String label;
+  final bool selected;
+  final bool compact;
+  final VoidCallback onTap;
 
-  const _CategoryHeader({required this.title, this.subtitle});
+  const _FilterChip({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+    this.compact = false,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Text(
-          title,
-          textAlign: TextAlign.center,
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        padding: EdgeInsets.symmetric(
+          horizontal: compact ? 16 : 28,
+          vertical: compact ? 10 : 12,
+        ),
+        decoration: BoxDecoration(
+          gradient: selected ? AppColors().accentGradient : null,
+          color: selected ? null : const Color(0x14FFFFFF),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Text(
+          label,
           style: TextStyle(
-            color: AppColors().whiteColor,
-            fontSize: 20,
-            fontWeight: FontWeight.w600,
+            color: selected ? AppColors().whiteColor : const Color(0xFFC6C6C6),
+            fontSize: compact ? 12 : 14,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 0.3,
           ),
         ),
-        if (subtitle != null) ...[
-          const SizedBox(height: 8),
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 520),
-            child: Text(
-              subtitle!,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: AppColors().textColor,
-                fontSize: 13,
-                height: 1.45,
-              ),
-            ),
-          ),
-        ],
-      ],
+      ),
     );
   }
 }

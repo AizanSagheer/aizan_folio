@@ -3,12 +3,14 @@ import '../../utils/colors.dart';
 
 class SectionTitle extends StatelessWidget {
   final String title;
+  final String? subtitle;
   final double fontSize;
 
   const SectionTitle({
     super.key,
     required this.title,
-    this.fontSize = 30,
+    this.subtitle,
+    this.fontSize = 40,
   });
 
   @override
@@ -21,19 +23,27 @@ class SectionTitle extends StatelessWidget {
           style: TextStyle(
             color: AppColors().whiteColor,
             fontSize: fontSize,
-            fontWeight: FontWeight.w600,
-            letterSpacing: 0.2,
+            fontWeight: FontWeight.w700,
+            letterSpacing: fontSize >= 36 ? 1.2 : 0.6,
           ),
         ),
-        const SizedBox(height: 12),
-        Container(
-          width: 48,
-          height: 3,
-          decoration: BoxDecoration(
-            color: AppColors().secondaryColor,
-            borderRadius: BorderRadius.circular(2),
+        if (subtitle != null) ...[
+          const SizedBox(height: 14),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 640),
+            child: Text(
+              subtitle!,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: AppColors().textColor,
+                fontSize: fontSize >= 36 ? 18 : 14,
+                fontWeight: FontWeight.w500,
+                height: 1.55,
+                letterSpacing: 0.3,
+              ),
+            ),
           ),
-        ),
+        ],
       ],
     );
   }

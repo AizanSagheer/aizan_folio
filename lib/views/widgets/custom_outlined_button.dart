@@ -5,12 +5,16 @@ class CustomOutlinedButton extends StatefulWidget {
   final String text;
   final VoidCallback onPressed;
   final bool isLoading;
+  final double fontSize;
+  final EdgeInsetsGeometry padding;
 
   const CustomOutlinedButton({
     super.key,
     required this.text,
     required this.onPressed,
     this.isLoading = false,
+    this.fontSize = 16,
+    this.padding = const EdgeInsets.symmetric(horizontal: 40, vertical: 12),
   });
 
   @override
@@ -34,41 +38,44 @@ class _CustomOutlinedButtonState extends State<CustomOutlinedButton> {
       child: ValueListenableBuilder<bool>(
         valueListenable: isHoveredNotifier,
         builder: (context, isHovered, _) {
+          final borderColor = isHovered
+              ? AppColors().secondaryColor
+              : AppColors().textMuted;
+          final textColor = isHovered
+              ? AppColors().whiteColor
+              : AppColors().textMuted;
           return Container(
             decoration: BoxDecoration(
-              border: Border.all(
-                color: AppColors().textColor.withOpacity(0.5),
-                width: 1,
-              ),
-              borderRadius: BorderRadius.circular(6),
+              border: Border.all(color: borderColor, width: 2),
+              borderRadius: BorderRadius.circular(8),
             ),
-            child: TextButton(
-              onPressed: widget.isLoading ? null : widget.onPressed,
-              style: TextButton.styleFrom(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(6),
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                onTap: widget.isLoading ? null : widget.onPressed,
+                borderRadius: BorderRadius.circular(8),
+                child: Padding(
+                  padding: widget.padding,
+                  child: widget.isLoading
+                      ? SizedBox(
+                          height: 22,
+                          width: 22,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: AppColors().textMuted,
+                          ),
+                        )
+                      : Text(
+                          widget.text,
+                          style: TextStyle(
+                            color: textColor,
+                            fontSize: widget.fontSize,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 0.48,
+                          ),
+                        ),
                 ),
               ),
-              child: widget.isLoading
-                  ? SizedBox(
-                      height: 20,
-                      width: 20,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: AppColors().textColor,
-                      ),
-                    )
-                  : Text(
-                      widget.text,
-                      style: TextStyle(
-                        color:
-                            isHovered ? Colors.white : AppColors().textColor,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
             ),
           );
         },

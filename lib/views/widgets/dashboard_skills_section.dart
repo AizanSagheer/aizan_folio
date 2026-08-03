@@ -11,17 +11,18 @@ class DashboardSkillsSection extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        const SectionTitle(title: 'Skills'),
+        const SectionTitle(title: 'Skills', fontSize: 32),
         const SizedBox(height: 40),
         Wrap(
-          spacing: 16,
-          runSpacing: 16,
+          spacing: 24,
+          runSpacing: 24,
           alignment: WrapAlignment.center,
           children: [
             for (final skill in skills)
               SkillItem(
                 skillName: skill.skillName,
                 iconPath: skill.iconPath,
+                percentage: skill.percentage.toDouble(),
               ),
           ],
         ),

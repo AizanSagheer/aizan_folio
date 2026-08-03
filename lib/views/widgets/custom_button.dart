@@ -4,11 +4,13 @@ import '../../utils/colors.dart';
 class CustomButton extends StatefulWidget {
   final String text;
   final VoidCallback onPressed;
+  final bool isActive;
 
   const CustomButton({
     super.key,
     required this.text,
     required this.onPressed,
+    this.isActive = false,
   });
 
   @override
@@ -32,31 +34,24 @@ class _CustomButtonState extends State<CustomButton> {
       child: ValueListenableBuilder<bool>(
         valueListenable: isHoveredNotifier,
         builder: (context, isHovered, _) {
-          return Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            decoration: BoxDecoration(
-              border: Border.all(
-                color:
-                    isHovered ? AppColors().secondaryColor : Colors.transparent,
-                width: 1.5,
+          final active = widget.isActive || isHovered;
+          return TextButton(
+            onPressed: widget.onPressed,
+            style: ButtonStyle(
+              padding: WidgetStateProperty.all(
+                const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
               ),
-              borderRadius: BorderRadius.circular(4),
+              overlayColor: WidgetStateProperty.all(Colors.transparent),
             ),
-            child: TextButton(
-              onPressed: widget.onPressed,
-              style: ButtonStyle(
-                padding: WidgetStateProperty.all(EdgeInsets.zero),
-                overlayColor: WidgetStateProperty.all(Colors.transparent),
-              ),
-              child: Text(
-                widget.text,
-                style: TextStyle(
-                  color: isHovered
-                      ? AppColors().secondaryColor
-                      : AppColors().textColor,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w500,
-                ),
+            child: Text(
+              widget.text,
+              style: TextStyle(
+                color: active
+                    ? AppColors().secondaryColor
+                    : AppColors().textMuted,
+                fontSize: 18,
+                fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+                letterSpacing: 0.5,
               ),
             ),
           );

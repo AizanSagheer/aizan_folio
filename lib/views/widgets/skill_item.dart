@@ -3,14 +3,17 @@ import '../../utils/colors.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:visibility_detector/visibility_detector.dart';
 
+/// Figma-style circular skill ring with icon + percentage.
 class SkillItem extends StatefulWidget {
   final String skillName;
   final String iconPath;
+  final double percentage;
 
   const SkillItem({
     super.key,
     required this.skillName,
     required this.iconPath,
+    required this.percentage,
   });
 
   @override
@@ -20,8 +23,7 @@ class SkillItem extends StatefulWidget {
 class _SkillItemState extends State<SkillItem>
     with SingleTickerProviderStateMixin {
   late AnimationController _controller;
-  late Animation<double> _fadeAnimation;
-  late Animation<Offset> _slideAnimation;
+  late Animation<double> _animation;
   bool _hasAnimated = false;
 
   @override
@@ -29,16 +31,11 @@ class _SkillItemState extends State<SkillItem>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 500),
+      duration: const Duration(milliseconds: 1000),
     );
-    _fadeAnimation = CurvedAnimation(
-      parent: _controller,
-      curve: Curves.easeOut,
+    _animation = Tween<double>(begin: 0, end: widget.percentage).animate(
+      CurvedAnimation(parent: _controller, curve: Curves.easeOut),
     );
-    _slideAnimation = Tween<Offset>(
-      begin: const Offset(0, 0.15),
-      end: Offset.zero,
-    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOut));
   }
 
   @override
@@ -56,62 +53,74 @@ class _SkillItemState extends State<SkillItem>
 
   @override
   Widget build(BuildContext context) {
-    return VisibilityDetector(
-      key: Key(widget.skillName),
-      onVisibilityChanged: _onVisibilityChanged,
-      child: FadeTransition(
-        opacity: _fadeAnimation,
-        child: SlideTransition(
-          position: _slideAnimation,
-          child: Container(
-            width: 140,
-            padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 12),
-            decoration: BoxDecoration(
-              color: AppColors().containerBackgroundColor,
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(
-                color: AppColors().textColor.withOpacity(0.15),
-              ),
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
+    return SizedBox(
+      width: 160,
+      child: VisibilityDetector(
+        key: Key(widget.skillName),
+        onVisibilityChanged: _onVisibilityChanged,
+        child: AnimatedBuilder(
+          animation: _animation,
+          builder: (context, child) {
+            return Column(
               children: [
-                Container(
-                  height: 64,
-                  width: 64,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: AppColors().primaryColor,
-                    border: Border.all(
-                      color: AppColors().secondaryColor.withOpacity(0.45),
-                      width: 1.5,
-                    ),
+                SizedBox(
+                  height: 120,
+                  width: 120,
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      SizedBox(
+                        height: 120,
+                        width: 120,
+                        child: CircularProgressIndicator(
+                          value: _animation.value / 100,
+                          strokeWidth: 5,
+                          backgroundColor: const Color(0x33FFFFFF),
+                          color: AppColors().secondaryColor,
+                        ),
+                      ),
+                      SvgPicture.asset(
+                        widget.iconPath,
+                        height: 40,
+                        width: 40,
+                        colorFilter: ColorFilter.mode(
+                          AppColors().textMuted,
+                          BlendMode.srcIn,
+                        ),
+                      ),
+                    ],
                   ),
-                  alignment: Alignment.center,
-                  child: SvgPicture.asset(
-                    widget.iconPath,
-                    height: 28,
-                    width: 28,
-                    colorFilter: ColorFilter.mode(
-                      AppColors().whiteColor,
-                      BlendMode.srcIn,
+                ),
+                const SizedBox(height: 16),
+                ShaderMask(
+                  blendMode: BlendMode.srcIn,
+                  shaderCallback: (bounds) =>
+                      AppColors().accentGradient.createShader(bounds),
+                  child: Text(
+                    '${_animation.value.toInt()}%',
+                    style: TextStyle(
+                      color: AppColors().whiteColor,
+                      fontSize: 28,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),
-                const SizedBox(height: 14),
+                const SizedBox(height: 6),
                 Text(
                   widget.skillName,
                   textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    color: AppColors().whiteColor,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
-                    height: 1.3,
+                    color: AppColors().textMuted,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    height: 1.25,
                   ),
                 ),
               ],
-            ),
-          ),
+            );
+          },
         ),
       ),
     );

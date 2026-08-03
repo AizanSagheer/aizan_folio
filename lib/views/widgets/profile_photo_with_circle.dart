@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../utils/colors.dart';
 import '../../utils/images.dart';
 
 class ProfilePhotoWithCircle extends StatelessWidget {
@@ -17,9 +18,16 @@ class ProfilePhotoWithCircle extends StatelessWidget {
       child: Container(
         width: circleSize,
         height: circleSize,
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: Color(0xFF18181A),
+          color: const Color(0xFF181818),
+          boxShadow: [
+            BoxShadow(
+              color: AppColors().secondaryColor.withValues(alpha: 0.25),
+              blurRadius: 60,
+              spreadRadius: 8,
+            ),
+          ],
         ),
         child: ClipOval(
           child: Image.asset(

@@ -33,8 +33,11 @@ class MyApp extends StatelessWidget {
             }),
           ),
         ),
-        textTheme: GoogleFonts.k2dTextTheme(
+        textTheme: GoogleFonts.latoTextTheme(
           Theme.of(context).textTheme,
+        ).apply(
+          bodyColor: AppColors().textMuted,
+          displayColor: AppColors().whiteColor,
         ),
         appBarTheme: AppBarTheme(
           backgroundColor: AppColors().primaryColor,

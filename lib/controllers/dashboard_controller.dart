@@ -1,19 +1,83 @@
 import '../models/portfolio_project.dart';
 import '../models/skill.dart';
+import '../models/service_item.dart';
 import '../utils/images.dart';
 import '../utils/external_links.dart';
+import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class DashboardController {
    List<Skill> getSkills() {
     return [
-      Skill(skillName: 'Flutter & Dart', iconPath: AppImages.flutterLogo),
-      Skill(skillName: 'Git & Version Control', iconPath: AppImages.git),
-      Skill(skillName: 'Testing & Debugging', iconPath: AppImages.debug),
-      Skill(skillName: 'FastAPI', iconPath: AppImages.fastApi),
-      Skill(skillName: 'Kotlin', iconPath: AppImages.kotlin),
-      Skill(skillName: 'PostgreSQL', iconPath: AppImages.postgresql),
-      Skill(skillName: 'Python', iconPath: AppImages.python),
+      Skill(
+          skillName: 'Flutter & Dart',
+          iconPath: AppImages.flutterLogo,
+          percentage: 95),
+      Skill(
+          skillName: 'Git & Version Control',
+          iconPath: AppImages.git,
+          percentage: 95),
+      Skill(
+          skillName: 'Testing & Debugging',
+          iconPath: AppImages.debug,
+          percentage: 90),
+      Skill(
+          skillName: 'FastAPI',
+          iconPath: AppImages.fastApi,
+          percentage: 85),
+      Skill(
+          skillName: 'Kotlin',
+          iconPath: AppImages.kotlin,
+          percentage: 85),
+      Skill(
+          skillName: 'PostgreSQL',
+          iconPath: AppImages.postgresql,
+          percentage: 85),
+      Skill(
+          skillName: 'Python',
+          iconPath: AppImages.python,
+          percentage: 85),
+    ];
+  }
+
+  List<ServiceItem> getServices() {
+    return const [
+      ServiceItem(
+        title: 'Cross-platform Apps',
+        description:
+            'Android, iOS, web, Windows, and macOS from a single Flutter codebase — polished and production-ready.',
+        icon: Icons.phone_iphone_outlined,
+      ),
+      ServiceItem(
+        title: 'Performance Tuning',
+        description:
+            'Profiling, jank reduction, and memory work that cuts crashes and render times for smoother UX.',
+        icon: Icons.speed_outlined,
+      ),
+      ServiceItem(
+        title: 'Payments & Commerce',
+        description:
+            'Stripe, Google Pay, and Apple Pay flows with reliable checkout states and transaction-safe UI.',
+        icon: Icons.payments_outlined,
+      ),
+      ServiceItem(
+        title: 'IoT & Real-time',
+        description:
+            'Sockets, live updates, and device integrations built for responsive, always-on experiences.',
+        icon: Icons.sensors_outlined,
+      ),
+      ServiceItem(
+        title: 'Native → Flutter',
+        description:
+            'Migrate and scale native Android apps to Flutter with offline-first patterns and clean architecture.',
+        icon: Icons.sync_alt_outlined,
+      ),
+      ServiceItem(
+        title: 'APIs & Backend',
+        description:
+            'FastAPI, PostgreSQL, and Python support to ship full-stack features alongside the mobile client.',
+        icon: Icons.cloud_outlined,
+      ),
     ];
   }
 
