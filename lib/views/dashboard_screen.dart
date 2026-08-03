@@ -31,6 +31,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   final DashboardController _controller = DashboardController();
   final ScrollController _scrollController = ScrollController();
   final ScrollController _skillsScrollController = ScrollController();
+  final ScrollController _portfolioScrollController = ScrollController();
   final GlobalKey homeKey = GlobalKey();
   final GlobalKey aboutKey = GlobalKey();
   final GlobalKey portfolioKey = GlobalKey();
@@ -125,6 +126,46 @@ class _DashboardScreenState extends State<DashboardScreen> {
         ],
       ],
     );
+  }
+
+  List<Widget> _buildPortfolioHorizontalList(
+      List<model.PortfolioProject> projects) {
+    final Map<String, List<model.PortfolioProject>> groupedProjects = {};
+    final List<model.PortfolioProject> uncategorizedProjects = [];
+
+    for (final project in projects) {
+      if (project.category != null && project.category!.isNotEmpty) {
+        groupedProjects.putIfAbsent(project.category!, () => []).add(project);
+      } else {
+        uncategorizedProjects.add(project);
+      }
+    }
+
+    final List<Widget> widgets = [];
+
+    for (final project in uncategorizedProjects) {
+      widgets.add(PortfolioProject(
+        imagePath: project.imagePath,
+        projectName: project.projectName,
+        description: project.description,
+        appLinks: project.appLinks,
+      ));
+      widgets.add(const SizedBox(width: 16));
+    }
+
+    for (final entry in groupedProjects.entries) {
+      for (final project in entry.value) {
+        widgets.add(PortfolioProject(
+          imagePath: project.imagePath,
+          projectName: project.projectName,
+          description: project.description,
+          appLinks: project.appLinks,
+        ));
+        widgets.add(const SizedBox(width: 16));
+      }
+    }
+
+    return widgets;
   }
 
   Widget _buildHeroIntro({required bool isMobile}) {
@@ -263,6 +304,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     isDownloadingNotifier.dispose();
     _scrollController.dispose();
     _skillsScrollController.dispose();
+    _portfolioScrollController.dispose();
     super.dispose();
   }
 
@@ -557,25 +599,20 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       ),
                       const SizedBox(height: 48),
 
-                      // Portfolio — vertical wrap so tap-to-flip is usable
-                      Container(
+                      // Portfolio — horizontal scroll on mobile
+                      HorizontalSection(
                         key: portfolioKey,
-                        child: Column(
-                          children: [
-                            const SectionTitle(title: 'Portfolio'),
-                            const SizedBox(height: 10),
-                            Text(
-                              'Tap a card for details and store links.',
-                              style: TextStyle(
-                                color: AppColors().textColor,
-                                fontSize: 13,
-                              ),
-                              textAlign: TextAlign.center,
-                            ),
-                            const SizedBox(height: 28),
-                            _buildPortfolioWithCategories(projects),
-                          ],
+                        title: 'Portfolio',
+                        height: 320,
+                        controller: _portfolioScrollController,
+                        scrollbarTheme: ScrollbarThemeData(
+                          thumbColor: WidgetStateProperty.all(
+                            AppColors().secondaryColor,
+                          ),
+                          thickness: WidgetStateProperty.all(6),
+                          radius: const Radius.circular(8),
                         ),
+                        children: _buildPortfolioHorizontalList(projects),
                       ),
                       const SizedBox(height: 48),
                       _buildContactBlock(),
