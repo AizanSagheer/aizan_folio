@@ -1,5 +1,4 @@
 import 'package:aizan_folio/views/widgets/custom_button.dart';
-import 'package:aizan_folio/views/widgets/custom_filled_button.dart';
 import 'package:aizan_folio/views/widgets/shimmer_logo.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -9,7 +8,6 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   final VoidCallback onContactPressed;
   final VoidCallback onHomePressed;
   final VoidCallback? onExperiencePressed;
-  final VoidCallback? onHirePressed;
 
   const CustomAppBar({
     super.key,
@@ -18,7 +16,6 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
     required this.onContactPressed,
     required this.onHomePressed,
     this.onExperiencePressed,
-    this.onHirePressed,
   });
 
   @override
@@ -43,14 +40,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
             if (onExperiencePressed != null) const SizedBox(width: 28),
             CustomButton(text: 'Portfolio', onPressed: onPortfolioPressed),
             const SizedBox(width: 28),
-            CustomButton(text: 'Contact me', onPressed: onContactPressed),
-            const SizedBox(width: 32),
-            CustomFilledButton(
-              text: 'Hire Me',
-              onPressed: onHirePressed ?? onContactPressed,
-              fontSize: 15,
-              padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 10),
-            ),
+            CustomButton(text: 'Contact', onPressed: onContactPressed),
           ],
         ],
       ),

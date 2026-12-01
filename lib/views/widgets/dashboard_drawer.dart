@@ -7,7 +7,6 @@ class DashboardDrawer extends StatelessWidget {
   final VoidCallback onPortfolioPressed;
   final VoidCallback onContactPressed;
   final VoidCallback? onExperiencePressed;
-  final VoidCallback? onHirePressed;
 
   const DashboardDrawer({
     super.key,
@@ -16,7 +15,6 @@ class DashboardDrawer extends StatelessWidget {
     required this.onPortfolioPressed,
     required this.onContactPressed,
     this.onExperiencePressed,
-    this.onHirePressed,
   });
 
   @override
@@ -45,8 +43,7 @@ class DashboardDrawer extends StatelessWidget {
             if (onExperiencePressed != null)
               _tile('Experience', onExperiencePressed!),
             _tile('Portfolio', onPortfolioPressed),
-            _tile('Contact me', onContactPressed),
-            if (onHirePressed != null) _tile('Hire Me', onHirePressed!),
+            _tile('Contact', onContactPressed),
           ],
         ),
       ),

@@ -29,6 +29,11 @@ class AppImages {
 
   // App Icons (PNG images - download from app stores)
   static const String infashi = 'assets/images/app_icons/infashi.png';
+  static const String salamaParent = 'assets/images/app_icons/salama_parent.png';
+  static const String hafilatyParent = 'assets/images/app_icons/hafilaty_parent.png';
+  static const String wathiqParent = 'assets/images/app_icons/wathiq_parent.png';
+  static const String wathiqSupervisor = 'assets/images/app_icons/wathiq_supervisor.png';
+  static const String salamaSupervisor = 'assets/images/app_icons/salama_supervisor.png';
   static const String astriaDigitalLibrary = 'assets/images/app_icons/astria_digital_library.png';
   static const String acmsStudentApp = 'assets/images/app_icons/acms_student_app.png';
   static const String afrikchat = 'assets/images/app_icons/afrikchat.png';

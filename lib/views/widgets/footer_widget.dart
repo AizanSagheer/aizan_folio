@@ -46,7 +46,7 @@ class FooterWidget extends StatelessWidget {
               if (onPortfolioPressed != null)
                 _FooterLink(label: 'Portfolio', onTap: onPortfolioPressed!),
               if (onContactPressed != null)
-                _FooterLink(label: 'Contact me', onTap: onContactPressed!),
+                _FooterLink(label: 'Contact', onTap: onContactPressed!),
             ],
           ),
           const SizedBox(height: 32),
@@ -70,20 +70,9 @@ class FooterWidget extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 32),
-          Wrap(
-            spacing: 40,
-            runSpacing: 12,
-            alignment: WrapAlignment.center,
-            children: [
-              _ContactInfo(
-                icon: Icons.email_outlined,
-                text: ExternalLinks.email,
-              ),
-              _ContactInfo(
-                icon: Icons.phone_outlined,
-                text: ExternalLinks.phone,
-              ),
-            ],
+          _ContactInfo(
+            icon: Icons.email_outlined,
+            text: ExternalLinks.email,
           ),
           const SizedBox(height: 32),
           Container(

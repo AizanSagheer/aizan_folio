@@ -16,10 +16,10 @@ class DashboardContactSection extends StatelessWidget {
       key: contactKey,
       child: Column(
         children: [
-          const SectionTitle(title: 'Contact Me'),
+          const SectionTitle(title: 'Contact'),
           const SizedBox(height: 20),
           Text(
-            'Open to roles and collaborations — happy to chat.',
+            'Based in Abu Dhabi, UAE · Open to full-time Flutter roles.',
             style: TextStyle(
               color: AppColors().textColor,
               fontSize: 16,

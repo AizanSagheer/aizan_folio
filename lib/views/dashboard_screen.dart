@@ -39,7 +39,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
   final GlobalKey portfolioKey = GlobalKey();
   final GlobalKey contactKey = GlobalKey();
   final ValueNotifier<bool> isDownloadingNotifier = ValueNotifier(false);
-  String _selectedPortfolioFilter = 'All';
 
   void scrollToSection(GlobalKey key) {
     final ctx = key.currentContext;
@@ -92,24 +91,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
     return null;
   }
 
-  List<String> _portfolioFilters(List<model.PortfolioProject> projects) {
-    final cats = <String>{};
-    for (final p in projects) {
-      if (p.category != null && p.category!.isNotEmpty) {
-        cats.add(p.category!);
-      }
-    }
-    return ['All', ...cats];
-  }
-
-  List<model.PortfolioProject> _filteredProjects(
-      List<model.PortfolioProject> projects) {
-    if (_selectedPortfolioFilter == 'All') return projects;
-    return projects
-        .where((p) => p.category == _selectedPortfolioFilter)
-        .toList();
-  }
-
   Widget _buildPortfolioBlock({
     required List<model.PortfolioProject> projects,
     required bool isMobile,
@@ -148,8 +129,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
           ),
         ),
         SizedBox(height: isMobile ? 16 : 24),
-        _buildPortfolioFilters(gallery, compact: isMobile),
-        SizedBox(height: isMobile ? 20 : 32),
         if (isMobile)
           SizedBox(
             height: 320,
@@ -169,130 +148,117 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  Widget _buildPortfolioFilters(List<model.PortfolioProject> projects,
-      {bool compact = false}) {
-    final filters = _portfolioFilters(projects);
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(
-        children: [
-          for (final filter in filters) ...[
-            _FilterChip(
-              label: filter,
-              selected: _selectedPortfolioFilter == filter,
-              compact: compact,
-              onTap: () => setState(() => _selectedPortfolioFilter = filter),
-            ),
-            SizedBox(width: compact ? 10 : 16),
-          ],
+  static const String _schoolBusCategory = 'Parent & Supervisor Apps';
+  static const String _clientAppsCategory = 'Selected Client Apps';
+  static const String _bullionCategory = 'Precious Metals Trading Platform';
+
+  String? _categorySubtitle(String category) {
+    switch (category) {
+      case _schoolBusCategory:
+        return 'Salama, Hafilaty, and Wathiq apps for school-bus tracking, attendance, and on-trip safety.';
+      case _clientAppsCategory:
+        return 'Education, social, commerce, and wellness products shipped for clients.';
+      case _bullionCategory:
+        return 'A suite of live-rate trading apps for bullion markets.';
+      default:
+        return null;
+    }
+  }
+
+  Widget _buildCategoryBlock(
+    String title,
+    List<model.PortfolioProject> projects, {
+    bool padTop = true,
+  }) {
+    final subtitle = _categorySubtitle(title);
+    return Column(
+      children: [
+        if (padTop) const SizedBox(height: 40),
+        Text(
+          title,
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            color: AppColors().whiteColor,
+            fontSize: 20,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        if (subtitle != null) ...[
+          const SizedBox(height: 8),
+          Text(
+            subtitle,
+            style: TextStyle(color: AppColors().textMuted, fontSize: 13),
+            textAlign: TextAlign.center,
+          ),
         ],
-      ),
+        const SizedBox(height: 20),
+        Wrap(
+          spacing: 20,
+          runSpacing: 20,
+          alignment: WrapAlignment.center,
+          children: [
+            for (final project in projects)
+              PortfolioProject(
+                imagePath: project.imagePath,
+                projectName: project.projectName,
+                description: project.description,
+                appLinks: project.appLinks,
+              ),
+          ],
+        ),
+      ],
     );
   }
 
   Widget _buildPortfolioGrid(List<model.PortfolioProject> projects) {
-    final filtered = _filteredProjects(projects);
-    if (filtered.isEmpty) {
-      return Padding(
-        padding: const EdgeInsets.all(24),
-        child: Text(
-          'No projects in this category yet.',
-          style: TextStyle(color: AppColors().textMuted),
-        ),
-      );
+    if (projects.isEmpty) {
+      return const SizedBox.shrink();
     }
 
     final Map<String, List<model.PortfolioProject>> grouped = {};
     final List<model.PortfolioProject> uncategorized = [];
-    for (final project in filtered) {
-      if (project.category != null &&
-          project.category!.isNotEmpty &&
-          _selectedPortfolioFilter == 'All') {
+    for (final project in projects) {
+      if (project.category != null && project.category!.isNotEmpty) {
         grouped.putIfAbsent(project.category!, () => []).add(project);
-      } else if (project.category == null || project.category!.isEmpty) {
-        uncategorized.add(project);
       } else {
         uncategorized.add(project);
       }
     }
 
-    if (_selectedPortfolioFilter != 'All') {
-      return Wrap(
-        spacing: 20,
-        runSpacing: 20,
-        alignment: WrapAlignment.center,
-        children: [
-          for (final project in filtered)
-            PortfolioProject(
-              imagePath: project.imagePath,
-              projectName: project.projectName,
-              description: project.description,
-              appLinks: project.appLinks,
-            ),
-        ],
-      );
-    }
+    final schoolBus = grouped.remove(_schoolBusCategory) ?? const [];
+    final bullion = grouped.remove(_bullionCategory) ?? const [];
+    final otherCategories = grouped.entries.toList();
+    final clientApps = [
+      ...uncategorized,
+      for (final entry in otherCategories) ...entry.value,
+    ];
 
     return Column(
       children: [
-        if (uncategorized.isNotEmpty)
-          Wrap(
-            spacing: 20,
-            runSpacing: 20,
-            alignment: WrapAlignment.center,
-            children: [
-              for (final project in uncategorized)
-                PortfolioProject(
-                  imagePath: project.imagePath,
-                  projectName: project.projectName,
-                  description: project.description,
-                  appLinks: project.appLinks,
-                ),
-            ],
+        if (schoolBus.isNotEmpty)
+          _buildCategoryBlock(_schoolBusCategory, schoolBus, padTop: false),
+        if (clientApps.isNotEmpty)
+          _buildCategoryBlock(
+            _clientAppsCategory,
+            clientApps,
+            padTop: schoolBus.isNotEmpty,
           ),
-        for (final entry in grouped.entries) ...[
-          const SizedBox(height: 40),
-          Text(
-            entry.key,
-            style: TextStyle(
-              color: AppColors().whiteColor,
-              fontSize: 20,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          if (entry.key == 'Precious Metals Trading Platform') ...[
-            const SizedBox(height: 8),
-            Text(
-              'A suite of live-rate trading apps for bullion markets.',
-              style: TextStyle(color: AppColors().textMuted, fontSize: 13),
-              textAlign: TextAlign.center,
-            ),
-          ],
-          const SizedBox(height: 20),
-          Wrap(
-            spacing: 20,
-            runSpacing: 20,
-            alignment: WrapAlignment.center,
-            children: [
-              for (final project in entry.value)
-                PortfolioProject(
-                  imagePath: project.imagePath,
-                  projectName: project.projectName,
-                  description: project.description,
-                  appLinks: project.appLinks,
-                ),
-            ],
-          ),
-        ],
+        if (bullion.isNotEmpty) _buildCategoryBlock(_bullionCategory, bullion),
       ],
     );
   }
 
   List<Widget> _buildPortfolioHorizontalList(
       List<model.PortfolioProject> projects) {
-    final filtered = _filteredProjects(projects);
+    // Keep suite order on mobile: parent/supervisor → client apps → bullion.
+    final ordered = [
+      ...projects.where((p) => p.category == _schoolBusCategory),
+      ...projects.where((p) =>
+          p.category != _schoolBusCategory && p.category != _bullionCategory),
+      ...projects.where((p) => p.category == _bullionCategory),
+    ];
     final widgets = <Widget>[];
-    for (final project in filtered) {
+    for (final project in ordered) {
       widgets.add(PortfolioProject(
         imagePath: project.imagePath,
         projectName: project.projectName,
@@ -347,35 +313,20 @@ class _DashboardScreenState extends State<DashboardScreen> {
         SizedBox(height: isMobile ? 16 : 24),
         const SocialIconsRow(),
         SizedBox(height: isMobile ? 24 : 40),
-        Wrap(
-          spacing: 12,
-          runSpacing: 12,
-          children: [
-            CustomFilledButton(
-              text: 'Hire Me',
+        ValueListenableBuilder<bool>(
+          valueListenable: isDownloadingNotifier,
+          builder: (context, isDownloading, _) {
+            return CustomFilledButton(
+              text: 'Download CV',
               fontSize: isMobile ? 15 : 18,
               padding: EdgeInsets.symmetric(
                 horizontal: isMobile ? 28 : 40,
                 vertical: isMobile ? 12 : 12,
               ),
-              onPressed: () => scrollToSection(contactKey),
-            ),
-            ValueListenableBuilder<bool>(
-              valueListenable: isDownloadingNotifier,
-              builder: (context, isDownloading, _) {
-                return CustomOutlinedButton(
-                  text: 'Download CV',
-                  fontSize: isMobile ? 15 : 18,
-                  padding: EdgeInsets.symmetric(
-                    horizontal: isMobile ? 28 : 40,
-                    vertical: isMobile ? 12 : 12,
-                  ),
-                  onPressed: downloadCV,
-                  isLoading: isDownloading,
-                );
-              },
-            ),
-          ],
+              onPressed: downloadCV,
+              isLoading: isDownloading,
+            );
+          },
         ),
         SizedBox(height: isMobile ? 28 : 48),
         StatsRow(isMobile: isMobile),
@@ -390,10 +341,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
       child: Column(
         children: [
           SectionTitle(
-            title: 'Contact me',
+            title: 'Contact',
             fontSize: isMobile ? 28 : 40,
-            subtitle:
-                'Based in Abu Dhabi, UAE · Open to full-time roles and collaborations.',
+            subtitle: 'Based in Abu Dhabi, UAE · Open to full-time Flutter roles.',
           ),
           const ContactFormWidget(),
           const SizedBox(height: 8),
@@ -460,10 +410,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
         Navigator.of(context).pop();
         scrollToSection(contactKey);
       },
-      onHirePressed: () {
-        Navigator.of(context).pop();
-        scrollToSection(contactKey);
-      },
     );
   }
 
@@ -496,7 +442,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
         onExperiencePressed: () => scrollToSection(experienceKey),
         onPortfolioPressed: () => scrollToSection(portfolioKey),
         onContactPressed: () => scrollToSection(contactKey),
-        onHirePressed: () => scrollToSection(contactKey),
       ),
       drawer: useCompactNav ? _buildDrawer() : null,
       body: ColoredBox(
@@ -708,48 +653,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ),
               ],
             ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _FilterChip extends StatelessWidget {
-  final String label;
-  final bool selected;
-  final bool compact;
-  final VoidCallback onTap;
-
-  const _FilterChip({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-    this.compact = false,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
-        padding: EdgeInsets.symmetric(
-          horizontal: compact ? 16 : 28,
-          vertical: compact ? 10 : 12,
-        ),
-        decoration: BoxDecoration(
-          gradient: selected ? AppColors().accentGradient : null,
-          color: selected ? null : const Color(0x14FFFFFF),
-          borderRadius: BorderRadius.circular(8),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            color: selected ? AppColors().whiteColor : const Color(0xFFC6C6C6),
-            fontSize: compact ? 12 : 14,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 0.3,
           ),
         ),
       ),

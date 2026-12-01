@@ -13,7 +13,7 @@ class DashboardController {
       ExperienceItem(
         company: 'WIOT360',
         role: 'Flutter Developer',
-        location: 'Abu Dhabi, UAE (onsite)',
+        location: 'Abu Dhabi, UAE',
         period: 'Nov 2023 – Present',
         summary:
             'Transportation & logistics SaaS / IoT platform — fleet safety, live GPS, and connected vehicle ops at scale.',
@@ -28,7 +28,7 @@ class DashboardController {
       ExperienceItem(
         company: 'Expert System Solution',
         role: 'Flutter Developer',
-        location: 'Lahore, Pakistan (onsite)',
+        location: 'Lahore, Pakistan',
         period: 'May 2022 – Oct 2023',
         summary:
             'Custom software house delivering cross-platform Flutter products for mobile and desktop clients.',
@@ -56,7 +56,7 @@ class DashboardController {
       ExperienceItem(
         company: 'HexaSoft.io',
         role: 'Flutter / Android Developer',
-        location: 'Lahore, Pakistan (onsite)',
+        location: 'Lahore, Pakistan',
         period: 'Oct 2020 – Oct 2021',
         summary:
             'Software studio building web and mobile products — foundation role spanning Flutter and native Android.',
@@ -165,6 +165,91 @@ class DashboardController {
           'https://play.google.com/store/apps/details?id=com.astrialibrary',
           'https://apps.apple.com/ae/app/astria-digital-library/id6446678559',
           'https://access.astrialibrary.com/login',
+        ],
+      ),
+
+      // School Bus Safety · WIOT360 (parent + supervisor apps)
+      PortfolioProject(
+        imagePath: AppImages.salamaParent,
+        projectName: 'Salama Parent',
+        category: 'Parent & Supervisor Apps',
+        description: '''
+Official Abu Dhabi ITC parent app for school-bus safety — live trip tracking, arrival notifications, absences, messaging with supervisors, and ADEK-linked registration.
+
+Impact highlights (my contribution):
+• Built and maintained Flutter parent flows for live bus tracking, notifications, and messaging.
+• Hardened map/tracking UX and background-friendly update behaviour for daily school trips.
+• Improved production stability across auth, profiles, and real-time status screens.
+''',
+        appLinks: [
+          'https://play.google.com/store/apps/details?id=ae.gov.itc.salamaparent',
+          'https://apps.apple.com/us/app/salama-parent-app/id1548251043',
+        ],
+      ),
+      PortfolioProject(
+        imagePath: AppImages.hafilatyParent,
+        projectName: 'Hafilaty Parent',
+        category: 'Parent & Supervisor Apps',
+        description: '''
+WIOT Enterprise parent app (حافلتي) for schools using the WIOT platform — child profiles, bus progress, arrival alerts, absences, and supervisor messaging.
+
+Impact highlights (my contribution):
+• Delivered shared parent-product features across the WIOT school-transport suite.
+• Optimized notification and tracking screens for reliable day-to-day use.
+• Strengthened API error handling and session flows for school-provisioned accounts.
+''',
+        appLinks: [
+          'https://play.google.com/store/apps/details?id=ae.abudhabi.wathiq.hafilty_parent',
+          'https://apps.apple.com/ae/app/hafilaty-%D8%AD%D8%A7%D9%81%D9%84%D8%AA%D9%89/id1487966163',
+        ],
+      ),
+      PortfolioProject(
+        imagePath: AppImages.wathiqParent,
+        projectName: 'Wathiq Parent',
+        category: 'Parent & Supervisor Apps',
+        description: '''
+WIOT parent app for tracking school-bus progress, arrival notifications, absences, and communication with supervisors — for schools on the WIOT Enterprise Solution.
+
+Impact highlights (my contribution):
+• Maintained and evolved Flutter parent UX for live tracking and family messaging.
+• Improved reliability of location/status updates under real-world network conditions.
+• Reduced production friction with defensive state handling on core parent screens.
+''',
+        appLinks: [
+          'https://play.google.com/store/apps/details?id=ae.abudhabi.wathiq.parent',
+          'https://apps.apple.com/ae/app/wathiq-parent/id1483391617',
+        ],
+      ),
+      PortfolioProject(
+        imagePath: AppImages.wathiqSupervisor,
+        projectName: 'Wathiq Supervisor',
+        category: 'Parent & Supervisor Apps',
+        description: '''
+Authorized bus supervisor app (WIOT Bus) for student check-in/out, incident reporting, left-behind alerts, driver check-in, and parent/school messaging.
+
+Impact highlights (my contribution):
+• Built supervisor operational flows for attendance, incidents, and on-trip safety alerts.
+• Tuned performance for map/list-heavy screens used continuously during routes.
+• Stabilized background location and notification behaviour within platform limits.
+''',
+        appLinks: [
+          'https://play.google.com/store/apps/details?id=ae.abudhabi.wathiq.supervisor',
+        ],
+      ),
+      PortfolioProject(
+        imagePath: AppImages.salamaSupervisor,
+        projectName: 'Salama Supervisor',
+        category: 'Parent & Supervisor Apps',
+        description: '''
+SALAMA School supervisor app for authorised monitors — student boarding/alighting with name & photo, incident reports, left-behind warnings, and school/authority contact flows.
+
+Impact highlights (my contribution):
+• Delivered supervisor check-in/out and incident tooling for ITC Salama school transport.
+• Hardened real-time attendance and alert UX for on-bus operators.
+• Improved runtime stability for long-running route sessions.
+''',
+        appLinks: [
+          'https://play.google.com/store/apps/details?id=ae.abudhabi.wathiq.supervisor_dot',
         ],
       ),
 
