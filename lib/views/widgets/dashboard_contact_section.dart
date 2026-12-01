@@ -17,15 +17,6 @@ class DashboardContactSection extends StatelessWidget {
       child: Column(
         children: [
           const SectionTitle(title: 'Contact'),
-          const SizedBox(height: 20),
-          Text(
-            'Based in Abu Dhabi, UAE · Open to full-time Flutter roles.',
-            style: TextStyle(
-              color: AppColors().textColor,
-              fontSize: 16,
-            ),
-            textAlign: TextAlign.center,
-          ),
           const SizedBox(height: 28),
           Center(
             child: CustomOutlinedButton(

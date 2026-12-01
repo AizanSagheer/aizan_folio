@@ -8,7 +8,7 @@ class AboutContent extends StatelessWidget {
   const AboutContent({super.key, this.isMobile = false});
 
   static const String tagline =
-      'Senior Flutter engineer in Abu Dhabi — shipping reliable cross-platform apps with a focus on performance, IoT, and payments.';
+      'Senior software engineer building cross-platform products across mobile, web, and desktop.';
 
   static const List<String> bullets = [
     '6+ years building apps across Android, iOS, web, Windows, and macOS',

@@ -310,6 +310,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ),
           ),
         ),
+        SizedBox(height: isMobile ? 8 : 12),
+        Text(
+          'Abu Dhabi, UAE',
+          style: TextStyle(
+            color: AppColors().textMuted,
+            fontSize: isMobile ? 14 : 18,
+            fontWeight: FontWeight.w500,
+            letterSpacing: 0.6,
+          ),
+        ),
         SizedBox(height: isMobile ? 16 : 24),
         const SocialIconsRow(),
         SizedBox(height: isMobile ? 24 : 40),
@@ -343,7 +353,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
           SectionTitle(
             title: 'Contact',
             fontSize: isMobile ? 28 : 40,
-            subtitle: 'Based in Abu Dhabi, UAE · Open to full-time Flutter roles.',
           ),
           const ContactFormWidget(),
           const SizedBox(height: 8),
