@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../utils/colors.dart';
 
 class DashboardDrawer extends StatelessWidget {
@@ -6,7 +6,7 @@ class DashboardDrawer extends StatelessWidget {
   final VoidCallback onAboutPressed;
   final VoidCallback onPortfolioPressed;
   final VoidCallback onContactPressed;
-  final VoidCallback? onServicesPressed;
+  final VoidCallback? onExperiencePressed;
   final VoidCallback? onHirePressed;
 
   const DashboardDrawer({
@@ -15,7 +15,7 @@ class DashboardDrawer extends StatelessWidget {
     required this.onAboutPressed,
     required this.onPortfolioPressed,
     required this.onContactPressed,
-    this.onServicesPressed,
+    this.onExperiencePressed,
     this.onHirePressed,
   });
 
@@ -41,9 +41,9 @@ class DashboardDrawer extends StatelessWidget {
               ),
             ),
             _tile('Home', onHomePressed),
-            if (onServicesPressed != null)
-              _tile('Services', onServicesPressed!),
             _tile('About me', onAboutPressed),
+            if (onExperiencePressed != null)
+              _tile('Experience', onExperiencePressed!),
             _tile('Portfolio', onPortfolioPressed),
             _tile('Contact me', onContactPressed),
             if (onHirePressed != null) _tile('Hire Me', onHirePressed!),

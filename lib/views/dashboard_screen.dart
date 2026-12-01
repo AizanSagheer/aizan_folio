@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../controllers/dashboard_controller.dart';
 import '../utils/colors.dart';
@@ -19,7 +19,9 @@ import 'widgets/section_title.dart';
 import 'widgets/social_icons_row.dart';
 import 'widgets/stats_row.dart';
 import 'widgets/horizontal_section.dart';
-import 'widgets/services_section.dart';
+import 'widgets/experience_section.dart';
+import 'widgets/landmark_case_study.dart';
+import 'widgets/featured_project_row.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
@@ -33,7 +35,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   final ScrollController _skillsScrollController = ScrollController();
   final ScrollController _portfolioScrollController = ScrollController();
   final GlobalKey aboutKey = GlobalKey();
-  final GlobalKey servicesKey = GlobalKey();
+  final GlobalKey experienceKey = GlobalKey();
   final GlobalKey portfolioKey = GlobalKey();
   final GlobalKey contactKey = GlobalKey();
   final ValueNotifier<bool> isDownloadingNotifier = ValueNotifier(false);
@@ -67,6 +69,29 @@ class _DashboardScreenState extends State<DashboardScreen> {
     }
   }
 
+  List<model.PortfolioProject> _galleryProjects(
+      List<model.PortfolioProject> projects) {
+    return projects
+        .where((p) => p.presentation == model.ProjectPresentation.gallery)
+        .toList();
+  }
+
+  model.PortfolioProject? _landmarkProject(
+      List<model.PortfolioProject> projects) {
+    for (final p in projects) {
+      if (p.presentation == model.ProjectPresentation.landmark) return p;
+    }
+    return null;
+  }
+
+  model.PortfolioProject? _featuredProject(
+      List<model.PortfolioProject> projects) {
+    for (final p in projects) {
+      if (p.presentation == model.ProjectPresentation.featured) return p;
+    }
+    return null;
+  }
+
   List<String> _portfolioFilters(List<model.PortfolioProject> projects) {
     final cats = <String>{};
     for (final p in projects) {
@@ -83,6 +108,65 @@ class _DashboardScreenState extends State<DashboardScreen> {
     return projects
         .where((p) => p.category == _selectedPortfolioFilter)
         .toList();
+  }
+
+  Widget _buildPortfolioBlock({
+    required List<model.PortfolioProject> projects,
+    required bool isMobile,
+  }) {
+    final landmark = _landmarkProject(projects);
+    final featured = _featuredProject(projects);
+    final gallery = _galleryProjects(projects);
+
+    return Column(
+      children: [
+        SectionTitle(
+          title: 'Portfolio',
+          fontSize: isMobile ? 28 : 40,
+          subtitle: isMobile
+              ? null
+              : 'Landmark product work first — then selected shipped apps.',
+        ),
+        SizedBox(height: isMobile ? 28 : 48),
+        if (landmark != null) ...[
+          LandmarkCaseStudy(project: landmark, isMobile: isMobile),
+          SizedBox(height: isMobile ? 48 : 72),
+        ],
+        if (featured != null) ...[
+          FeaturedProjectRow(project: featured, isMobile: isMobile),
+          SizedBox(height: isMobile ? 40 : 64),
+        ],
+        Align(
+          alignment: Alignment.centerLeft,
+          child: Text(
+            'More work',
+            style: TextStyle(
+              color: AppColors().whiteColor,
+              fontSize: isMobile ? 18 : 22,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ),
+        SizedBox(height: isMobile ? 16 : 24),
+        _buildPortfolioFilters(gallery, compact: isMobile),
+        SizedBox(height: isMobile ? 20 : 32),
+        if (isMobile)
+          SizedBox(
+            height: 320,
+            child: Scrollbar(
+              controller: _portfolioScrollController,
+              thumbVisibility: true,
+              child: ListView(
+                controller: _portfolioScrollController,
+                scrollDirection: Axis.horizontal,
+                children: _buildPortfolioHorizontalList(gallery),
+              ),
+            ),
+          )
+        else
+          _buildPortfolioGrid(gallery),
+      ],
+    );
   }
 
   Widget _buildPortfolioFilters(List<model.PortfolioProject> projects,
@@ -308,7 +392,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
           SectionTitle(
             title: 'Contact me',
             fontSize: isMobile ? 28 : 40,
-            subtitle: 'Open to roles and collaborations — happy to chat.',
+            subtitle:
+                'Based in Abu Dhabi, UAE · Open to full-time roles and collaborations.',
           ),
           const ContactFormWidget(),
           const SizedBox(height: 8),
@@ -353,16 +438,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
             duration: const Duration(milliseconds: 800),
             curve: Curves.easeInOut);
       },
-      onServicesPressed: () {
-        Navigator.of(context).pop();
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          scrollToSection(servicesKey);
-        });
-      },
       onAboutPressed: () {
         Navigator.of(context).pop();
         WidgetsBinding.instance.addPostFrameCallback((_) {
           scrollToSection(aboutKey);
+        });
+      },
+      onExperiencePressed: () {
+        Navigator.of(context).pop();
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          scrollToSection(experienceKey);
         });
       },
       onPortfolioPressed: () {
@@ -397,7 +482,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final useCompactNav = width < 1100;
     final skills = _controller.getSkills();
     final projects = _controller.getProjects();
-    final services = _controller.getServices();
+    final experiences = _controller.getExperience();
 
     return Scaffold(
       backgroundColor: AppColors().primaryColor,
@@ -407,8 +492,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
               duration: const Duration(milliseconds: 800),
               curve: Curves.easeInOut);
         },
-        onServicesPressed: () => scrollToSection(servicesKey),
         onAboutPressed: () => scrollToSection(aboutKey),
+        onExperiencePressed: () => scrollToSection(experienceKey),
         onPortfolioPressed: () => scrollToSection(portfolioKey),
         onContactPressed: () => scrollToSection(contactKey),
         onHirePressed: () => scrollToSection(contactKey),
@@ -433,11 +518,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           const SizedBox(width: 40),
                           const ProfilePhotoWithCircle(),
                         ],
-                      ),
-                      const SizedBox(height: 120),
-                      Container(
-                        key: servicesKey,
-                        child: ServicesSection(services: services),
                       ),
                       const SizedBox(height: 120),
                       SectionTitle(
@@ -468,7 +548,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           ],
                         ),
                       ),
-                      const SizedBox(height: 72),
+                      const SizedBox(height: 120),
+                      Container(
+                        key: experienceKey,
+                        child: ExperienceSection(experiences: experiences),
+                      ),
+                      const SizedBox(height: 120),
+                      const SectionTitle(title: 'Skills'),
+                      const SizedBox(height: 40),
                       Wrap(
                         spacing: 28,
                         runSpacing: 28,
@@ -478,21 +565,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             SkillItem(
                               skillName: skill.skillName,
                               iconPath: skill.iconPath,
-                              percentage: skill.percentage.toDouble(),
+                              tintIcon: skill.tintIcon,
                             ),
                         ],
                       ),
                       const SizedBox(height: 120),
                       Container(
                         key: portfolioKey,
-                        child: Column(
-                          children: [
-                            const SectionTitle(title: 'Portfolio'),
-                            const SizedBox(height: 32),
-                            _buildPortfolioFilters(projects),
-                            const SizedBox(height: 40),
-                            _buildPortfolioGrid(projects),
-                          ],
+                        child: _buildPortfolioBlock(
+                          projects: projects,
+                          isMobile: false,
                         ),
                       ),
                       const SizedBox(height: 120),
@@ -504,8 +586,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   onHomePressed: () => _scrollController.animateTo(0,
                       duration: const Duration(milliseconds: 800),
                       curve: Curves.easeInOut),
-                  onServicesPressed: () => scrollToSection(servicesKey),
                   onAboutPressed: () => scrollToSection(aboutKey),
+                  onExperiencePressed: () => scrollToSection(experienceKey),
                   onPortfolioPressed: () => scrollToSection(portfolioKey),
                   onContactPressed: () => scrollToSection(contactKey),
                 ),
@@ -534,14 +616,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
                               circleSize: size,
                             );
                           },
-                        ),
-                      ),
-                      const SizedBox(height: 64),
-                      Container(
-                        key: servicesKey,
-                        child: ServicesSection(
-                          services: services,
-                          isMobile: true,
                         ),
                       ),
                       const SizedBox(height: 64),
@@ -577,11 +651,19 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           ],
                         ),
                       ),
+                      const SizedBox(height: 64),
+                      Container(
+                        key: experienceKey,
+                        child: ExperienceSection(
+                          experiences: experiences,
+                          isMobile: true,
+                        ),
+                      ),
                       const SizedBox(height: 48),
                       HorizontalSection(
                         title: 'Skills',
                         titleFontSize: 28,
-                        height: 250,
+                        height: 120,
                         controller: _skillsScrollController,
                         scrollbarTheme: ScrollbarThemeData(
                           thumbColor: WidgetStateProperty.all(
@@ -595,7 +677,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             SkillItem(
                               skillName: skill.skillName,
                               iconPath: skill.iconPath,
-                              percentage: skill.percentage.toDouble(),
+                              tintIcon: skill.tintIcon,
                             ),
                             const SizedBox(width: 16),
                           ],
@@ -605,29 +687,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       Container(
                         key: portfolioKey,
                         width: double.infinity,
-                        child: Column(
-                          children: [
-                            const SectionTitle(
-                              title: 'Portfolio',
-                              fontSize: 28,
-                            ),
-                            const SizedBox(height: 20),
-                            _buildPortfolioFilters(projects, compact: true),
-                            const SizedBox(height: 20),
-                            SizedBox(
-                              height: 320,
-                              child: Scrollbar(
-                                controller: _portfolioScrollController,
-                                thumbVisibility: true,
-                                child: ListView(
-                                  controller: _portfolioScrollController,
-                                  scrollDirection: Axis.horizontal,
-                                  children:
-                                      _buildPortfolioHorizontalList(projects),
-                                ),
-                              ),
-                            ),
-                          ],
+                        child: _buildPortfolioBlock(
+                          projects: projects,
+                          isMobile: true,
                         ),
                       ),
                       const SizedBox(height: 48),
@@ -639,8 +701,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   onHomePressed: () => _scrollController.animateTo(0,
                       duration: const Duration(milliseconds: 800),
                       curve: Curves.easeInOut),
-                  onServicesPressed: () => scrollToSection(servicesKey),
                   onAboutPressed: () => scrollToSection(aboutKey),
+                  onExperiencePressed: () => scrollToSection(experienceKey),
                   onPortfolioPressed: () => scrollToSection(portfolioKey),
                   onContactPressed: () => scrollToSection(contactKey),
                 ),

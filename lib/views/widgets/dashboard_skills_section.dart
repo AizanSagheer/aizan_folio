@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../models/skill.dart';
 import 'section_title.dart';
 import 'skill_item.dart';
@@ -22,7 +22,7 @@ class DashboardSkillsSection extends StatelessWidget {
               SkillItem(
                 skillName: skill.skillName,
                 iconPath: skill.iconPath,
-                percentage: skill.percentage.toDouble(),
+                tintIcon: skill.tintIcon,
               ),
           ],
         ),

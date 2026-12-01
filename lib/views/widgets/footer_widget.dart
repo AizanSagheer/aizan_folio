@@ -1,23 +1,23 @@
 import 'package:aizan_folio/utils/external_links.dart';
 import 'package:aizan_folio/views/widgets/shimmer_logo.dart';
 import 'package:aizan_folio/views/widgets/social_icon.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/svg.dart';
 import '../../utils/colors.dart';
 import '../../utils/images.dart';
 
 class FooterWidget extends StatelessWidget {
   final VoidCallback? onHomePressed;
-  final VoidCallback? onServicesPressed;
   final VoidCallback? onAboutPressed;
+  final VoidCallback? onExperiencePressed;
   final VoidCallback? onPortfolioPressed;
   final VoidCallback? onContactPressed;
 
   const FooterWidget({
     super.key,
     this.onHomePressed,
-    this.onServicesPressed,
     this.onAboutPressed,
+    this.onExperiencePressed,
     this.onPortfolioPressed,
     this.onContactPressed,
   });
@@ -39,10 +39,10 @@ class FooterWidget extends StatelessWidget {
             children: [
               if (onHomePressed != null)
                 _FooterLink(label: 'Home', onTap: onHomePressed!),
-              if (onServicesPressed != null)
-                _FooterLink(label: 'Services', onTap: onServicesPressed!),
               if (onAboutPressed != null)
                 _FooterLink(label: 'About me', onTap: onAboutPressed!),
+              if (onExperiencePressed != null)
+                _FooterLink(label: 'Experience', onTap: onExperiencePressed!),
               if (onPortfolioPressed != null)
                 _FooterLink(label: 'Portfolio', onTap: onPortfolioPressed!),
               if (onContactPressed != null)

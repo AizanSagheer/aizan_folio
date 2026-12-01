@@ -1,11 +1,13 @@
 class Skill {
   final String skillName;
   final String iconPath;
-  final int percentage;
+
+  /// When true, icon is recolored for dark backgrounds (black monochrome SVGs).
+  final bool tintIcon;
 
   Skill({
     required this.skillName,
     required this.iconPath,
-    required this.percentage,
+    this.tintIcon = false,
   });
 }

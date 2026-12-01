@@ -1,103 +1,170 @@
 import '../models/portfolio_project.dart';
+import '../models/platform_link.dart';
 import '../models/skill.dart';
-import '../models/service_item.dart';
+import '../models/experience_item.dart';
 import '../utils/images.dart';
 import '../utils/external_links.dart';
-import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class DashboardController {
-   List<Skill> getSkills() {
-    return [
-      Skill(
-          skillName: 'Flutter & Dart',
-          iconPath: AppImages.flutterLogo,
-          percentage: 95),
-      Skill(
-          skillName: 'Git & Version Control',
-          iconPath: AppImages.git,
-          percentage: 95),
-      Skill(
-          skillName: 'Testing & Debugging',
-          iconPath: AppImages.debug,
-          percentage: 90),
-      Skill(
-          skillName: 'FastAPI',
-          iconPath: AppImages.fastApi,
-          percentage: 85),
-      Skill(
-          skillName: 'Kotlin',
-          iconPath: AppImages.kotlin,
-          percentage: 85),
-      Skill(
-          skillName: 'PostgreSQL',
-          iconPath: AppImages.postgresql,
-          percentage: 85),
-      Skill(
-          skillName: 'Python',
-          iconPath: AppImages.python,
-          percentage: 85),
-    ];
-  }
-
-  List<ServiceItem> getServices() {
+  /// Career start: Oct 2020 → Dec 2026 ≈ 6+ years.
+  List<ExperienceItem> getExperience() {
     return const [
-      ServiceItem(
-        title: 'Cross-platform Apps',
-        description:
-            'Android, iOS, web, Windows, and macOS from a single Flutter codebase — polished and production-ready.',
-        icon: Icons.phone_iphone_outlined,
+      ExperienceItem(
+        company: 'WIOT360',
+        role: 'Flutter Developer',
+        location: 'Abu Dhabi, UAE (onsite)',
+        period: 'Nov 2023 – Present',
+        summary:
+            'Transportation & logistics SaaS / IoT platform — fleet safety, live GPS, and connected vehicle ops at scale.',
+        companyUrl: 'https://www.wiot360.com/',
+        highlights: [
+          'Led Flutter work for an IoT ecosystem serving 500K+ users with Clean Architecture and BLoC.',
+          'Built low-latency live tracking with MQTT and WebSockets (maps, trips, driver/vehicle monitoring).',
+          'Shipped reliable background location under Android/iOS limits with battery-aware optimizations.',
+          'Contributed Python/FastAPI services for AI pipelines (incl. Gemini) plus Fastlane release automation and PR standards.',
+        ],
       ),
-      ServiceItem(
-        title: 'Performance Tuning',
-        description:
-            'Profiling, jank reduction, and memory work that cuts crashes and render times for smoother UX.',
-        icon: Icons.speed_outlined,
+      ExperienceItem(
+        company: 'Expert System Solution',
+        role: 'Flutter Developer',
+        location: 'Lahore, Pakistan (onsite)',
+        period: 'May 2022 – Oct 2023',
+        summary:
+            'Custom software house delivering cross-platform Flutter products for mobile and desktop clients.',
+        companyUrl: 'https://www.linkedin.com/company/expertsystemsolution/',
+        highlights: [
+          'Architected a unified Flutter codebase for Android, iOS, and desktop — supporting ~20% user-acquisition growth.',
+          'Integrated secure checkout with Stripe, Google Pay, and Apple Pay.',
+          'Cut cold-start and runtime cost ~25% via lazy loading, Hive storage, and tighter resource init.',
+          'Owned bug triage in Agile sprints with high first-pass resolution on production issues.',
+        ],
       ),
-      ServiceItem(
-        title: 'Payments & Commerce',
-        description:
-            'Stripe, Google Pay, and Apple Pay flows with reliable checkout states and transaction-safe UI.',
-        icon: Icons.payments_outlined,
+      ExperienceItem(
+        company: 'GWN Coin',
+        role: 'Flutter Developer',
+        location: 'USA (remote)',
+        period: 'Nov 2021 – Apr 2022',
+        summary:
+            'Crypto payments product focused on QR-based peer-to-peer checkout and multi-language adoption.',
+        highlights: [
+          'Shipped i18n across 6 languages for global merchant and user flows.',
+          'Built a secure QR payment flow that drove a documented jump in transaction volume.',
+          'Added PDF export and collaborated cross-functionally to deliver multiple new product features.',
+        ],
       ),
-      ServiceItem(
-        title: 'IoT & Real-time',
-        description:
-            'Sockets, live updates, and device integrations built for responsive, always-on experiences.',
-        icon: Icons.sensors_outlined,
-      ),
-      ServiceItem(
-        title: 'Native → Flutter',
-        description:
-            'Migrate and scale native Android apps to Flutter with offline-first patterns and clean architecture.',
-        icon: Icons.sync_alt_outlined,
-      ),
-      ServiceItem(
-        title: 'APIs & Backend',
-        description:
-            'FastAPI, PostgreSQL, and Python support to ship full-stack features alongside the mobile client.',
-        icon: Icons.cloud_outlined,
+      ExperienceItem(
+        company: 'HexaSoft.io',
+        role: 'Flutter / Android Developer',
+        location: 'Lahore, Pakistan (onsite)',
+        period: 'Oct 2020 – Oct 2021',
+        summary:
+            'Software studio building web and mobile products — foundation role spanning Flutter and native Android.',
+        companyUrl: 'https://hexasoft.tech/',
+        highlights: [
+          'Implemented Firebase Auth flows and push notifications that improved retention.',
+          'Hardened native Android stability with Kotlin and Retrofit (~25% crash reduction).',
+          'Improved API reliability on weak networks and reduced production bugs through cleaner UX-focused code.',
+        ],
       ),
     ];
   }
 
-   List<PortfolioProject> getProjects() {
+  List<Skill> getSkills() {
     return [
-      // Astria Digital Library
+      Skill(skillName: 'Flutter & Dart', iconPath: AppImages.flutterLogo),
+      Skill(skillName: 'Python', iconPath: AppImages.python),
+      Skill(skillName: 'FastAPI', iconPath: AppImages.fastApi),
+      Skill(skillName: 'Kotlin', iconPath: AppImages.kotlin),
+      Skill(skillName: 'Firebase', iconPath: AppImages.firebase),
+      Skill(skillName: 'PostgreSQL', iconPath: AppImages.postgresql),
+      Skill(skillName: 'AI / Gemini', iconPath: AppImages.gemini),
+      Skill(skillName: 'CI/CD', iconPath: AppImages.pipeline),
+      Skill(
+        skillName: 'Git',
+        iconPath: AppImages.git,
+        tintIcon: true,
+      ),
+      Skill(
+        skillName: 'Testing & Debugging',
+        iconPath: AppImages.debug,
+        tintIcon: true,
+      ),
+    ];
+  }
+
+  List<PortfolioProject> getProjects() {
+    return [
+      // InFashi — landmark case study (rendered outside the gallery)
+      PortfolioProject(
+        imagePath: AppImages.infashi,
+        projectName: 'InFashi',
+        presentation: ProjectPresentation.landmark,
+        tagline:
+            'Solo-built AI virtual try-on product — clothes, hairstyles, jewelry, and glasses on web + Android.',
+        role:
+            'Founder / full-stack owner · AI models, backend, web, Flutter Android, billing & DevOps',
+        description:
+            'InFashi is my end-to-end product: users upload a photo (or pick a sample), choose or upload clothes / hair / jewelry / glasses, and get a photorealistic AI try-on they can save, compare before/after, and revisit in a gallery. Free tier (daily generations, watermark) plus Premium (subscriptions managed in the Android app, shared with the same account on the web). I designed and shipped the full stack — from model/inference pipelines and APIs to the marketing site, try-on UX, mobile app, auth, payments, privacy/account deletion, and production infra.',
+        highlights: const [
+          'Owned the full product: AI try-on pipelines & model integration, backend APIs, auth/accounts, image upload & gallery, and generation orchestration.',
+          'Shipped the Flutter Android app end-to-end — try-on flows for outfits/hair/jewelry/glasses, catalog + custom uploads, gallery, and Premium checkout.',
+          'Built the web experience (infashi.com) with interactive before/after results, collections, free vs Premium limits, and account-linked access shared with mobile.',
+          'Implemented billing & entitlements (weekly/monthly Premium via Play) so subscription status unlocks the same account on web and Android.',
+          'Handled DevOps and production ops — hosting, releases, monitoring/diagnostics, privacy-safe image handling, and account deletion flows.',
+        ],
+        platforms: const [
+          PlatformLink(label: 'Web', url: 'https://www.infashi.com/'),
+          PlatformLink(
+            label: 'Android',
+            url: 'https://play.google.com/store/apps/details?id=com.infashiai.ai',
+          ),
+        ],
+        appLinks: const [
+          'https://www.infashi.com/',
+          'https://play.google.com/store/apps/details?id=com.infashiai.ai',
+        ],
+      ),
+
+      // Astria Digital Library — featured (public: Android, iOS, macOS, Web)
       PortfolioProject(
         imagePath: AppImages.astriaDigitalLibrary,
         projectName: 'Astria Digital Library',
-        description: '''
-An online platform offering a vast collection of e-books and digital materials in multiple languages including English, French, Portuguese, Russian, and Spanish. Features include offline reading, bookmarking, text highlighting, and customizable reading preferences. The platform has partnered with universities across Africa (Zambia, DRC, Malawi, Botswana) to provide academic materials, textbooks, research papers, and scholarly articles. User interface available in English and French with intuitive search functionality.
-
-Impact highlights (my contribution):
-• Optimized reading experience and navigation flows to keep scrolling/reading smooth on large content.
-• Improved offline reliability with better caching and sync handling for user content (bookmarks/highlights).
-• Strengthened stability with defensive error handling and edge-case fixes across core reader flows.
-''',
-        appLinks: [
+        presentation: ProjectPresentation.featured,
+        tagline:
+            'Multilingual academic e-library used across African universities — 50K+ Play installs.',
+        role: 'Flutter engineer · Android, iOS & macOS',
+        description:
+            'E-books and academic materials in multiple languages with offline reading, bookmarks, highlights, and AI-assisted discovery. Partnered with universities across Zambia, DRC, Malawi, and Botswana. Publicly available on Google Play and the App Store (iPhone + Mac); also accessible via the web library.',
+        highlights: const [
+          'Optimized reading and navigation so large content stays smooth while scrolling.',
+          'Improved offline reliability for bookmarks, highlights, and cached content sync.',
+          'Hardened core reader flows with defensive error handling and edge-case fixes.',
+        ],
+        platforms: const [
+          PlatformLink(
+            label: 'Android',
+            url: 'https://play.google.com/store/apps/details?id=com.astrialibrary',
+          ),
+          PlatformLink(
+            label: 'iOS',
+            url:
+                'https://apps.apple.com/ae/app/astria-digital-library/id6446678559',
+          ),
+          PlatformLink(
+            label: 'macOS',
+            url:
+                'https://apps.apple.com/ae/app/astria-digital-library/id6446678559',
+          ),
+          PlatformLink(
+            label: 'Web',
+            url: 'https://access.astrialibrary.com/login',
+          ),
+        ],
+        appLinks: const [
           'https://play.google.com/store/apps/details?id=com.astrialibrary',
           'https://apps.apple.com/ae/app/astria-digital-library/id6446678559',
+          'https://access.astrialibrary.com/login',
         ],
       ),
 

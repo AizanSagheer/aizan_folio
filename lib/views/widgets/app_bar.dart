@@ -1,14 +1,14 @@
 import 'package:aizan_folio/views/widgets/custom_button.dart';
 import 'package:aizan_folio/views/widgets/custom_filled_button.dart';
 import 'package:aizan_folio/views/widgets/shimmer_logo.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   final VoidCallback onAboutPressed;
   final VoidCallback onPortfolioPressed;
   final VoidCallback onContactPressed;
   final VoidCallback onHomePressed;
-  final VoidCallback? onServicesPressed;
+  final VoidCallback? onExperiencePressed;
   final VoidCallback? onHirePressed;
 
   const CustomAppBar({
@@ -17,7 +17,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
     required this.onPortfolioPressed,
     required this.onContactPressed,
     required this.onHomePressed,
-    this.onServicesPressed,
+    this.onExperiencePressed,
     this.onHirePressed,
   });
 
@@ -36,11 +36,11 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
           if (!showDrawerNav) ...[
             CustomButton(text: 'Home', onPressed: onHomePressed, isActive: true),
             const SizedBox(width: 28),
-            if (onServicesPressed != null)
-              CustomButton(text: 'Services', onPressed: onServicesPressed!),
-            if (onServicesPressed != null) const SizedBox(width: 28),
             CustomButton(text: 'About me', onPressed: onAboutPressed),
             const SizedBox(width: 28),
+            if (onExperiencePressed != null)
+              CustomButton(text: 'Experience', onPressed: onExperiencePressed!),
+            if (onExperiencePressed != null) const SizedBox(width: 28),
             CustomButton(text: 'Portfolio', onPressed: onPortfolioPressed),
             const SizedBox(width: 28),
             CustomButton(text: 'Contact me', onPressed: onContactPressed),
