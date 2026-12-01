@@ -3,6 +3,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../utils/colors.dart';
 import '../../utils/external_links.dart';
 import 'contact_form_widget.dart';
+import 'copyable_email.dart';
 import 'custom_outlined_button.dart';
 import 'section_title.dart';
 
@@ -33,13 +34,7 @@ class DashboardContactSection extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
-          Text(
-            ExternalLinks.email,
-            style: TextStyle(
-              color: AppColors().textColor,
-              fontSize: 13,
-            ),
-          ),
+          const CopyableEmail(),
           const SizedBox(height: 28),
           Text(
             'Or',

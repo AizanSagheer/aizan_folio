@@ -6,6 +6,7 @@ import '../utils/external_links.dart';
 import '../models/portfolio_project.dart' as model;
 import 'widgets/about_content.dart';
 import 'widgets/contact_form_widget.dart';
+import 'widgets/copyable_email.dart';
 import 'widgets/footer_widget.dart';
 import 'widgets/app_bar.dart';
 import 'widgets/skill_item.dart';
@@ -378,11 +379,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             },
           ),
           const SizedBox(height: 12),
-          Text(
-            ExternalLinks.email,
-            textAlign: TextAlign.center,
-            style: TextStyle(color: AppColors().textMuted, fontSize: 13),
-          ),
+          const CopyableEmail(),
           const SizedBox(height: 40),
         ],
       ),

@@ -1,4 +1,5 @@
 import 'package:aizan_folio/utils/external_links.dart';
+import 'package:aizan_folio/views/widgets/copyable_email.dart';
 import 'package:aizan_folio/views/widgets/shimmer_logo.dart';
 import 'package:aizan_folio/views/widgets/social_icon.dart';
 import 'package:material_ui/material_ui.dart';
@@ -70,9 +71,17 @@ class FooterWidget extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 32),
-          _ContactInfo(
-            icon: Icons.email_outlined,
-            text: ExternalLinks.email,
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                Icons.email_outlined,
+                size: 20,
+                color: AppColors().textMuted,
+              ),
+              const SizedBox(width: 8),
+              const CopyableEmail(fontSize: 15),
+            ],
           ),
           const SizedBox(height: 32),
           Container(
@@ -138,31 +147,6 @@ class _FooterLink extends StatelessWidget {
           fontWeight: FontWeight.w500,
         ),
       ),
-    );
-  }
-}
-
-class _ContactInfo extends StatelessWidget {
-  final IconData icon;
-  final String text;
-
-  const _ContactInfo({required this.icon, required this.text});
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(icon, color: AppColors().textMuted, size: 20),
-        const SizedBox(width: 8),
-        Text(
-          text,
-          style: TextStyle(
-            color: AppColors().textMuted,
-            fontSize: 15,
-          ),
-        ),
-      ],
     );
   }
 }
