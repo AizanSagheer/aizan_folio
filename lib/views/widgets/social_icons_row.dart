@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../utils/images.dart';
 import '../../utils/external_links.dart';
 import 'social_icon.dart';

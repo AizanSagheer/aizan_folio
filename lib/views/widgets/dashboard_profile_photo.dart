@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../utils/images.dart';
 import 'profile_photo_with_circle.dart';
 import 'rectangle_painter.dart';

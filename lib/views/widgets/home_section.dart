@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'dashboard_intro_section.dart';
 import 'dashboard_profile_photo.dart';
 

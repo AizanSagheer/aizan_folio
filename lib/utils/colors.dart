@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Design tokens mapped from the Figma portfolio (Desktop - 1).
 class AppColors {

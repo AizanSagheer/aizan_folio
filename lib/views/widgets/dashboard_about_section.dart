@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../utils/colors.dart';
 import 'about_content.dart';
 import 'rectangle_painter.dart';

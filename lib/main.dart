@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'views/dashboard_screen.dart';
 import 'package:aizan_folio/utils/colors.dart';
 import 'views/not_found_screen.dart';

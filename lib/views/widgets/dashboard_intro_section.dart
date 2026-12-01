@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../utils/colors.dart';
 import 'social_icon.dart';
 import 'custom_outlined_button.dart';

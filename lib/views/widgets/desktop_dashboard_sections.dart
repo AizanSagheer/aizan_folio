@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'home_section.dart';
 import 'about_section.dart';
 import 'portfolio_section.dart';
