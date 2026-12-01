@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/svg.dart';
 import '../../utils/colors.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -254,8 +254,8 @@ class _PortfolioProjectState extends State<PortfolioProject>
       iconData = Icons.phone_iphone;
       tooltip = 'App Store';
     } else {
-      iconData = Icons.link;
-      tooltip = 'View App';
+      iconData = Icons.language;
+      tooltip = 'Website';
     }
 
     return Tooltip(

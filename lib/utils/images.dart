@@ -28,6 +28,7 @@ class AppImages {
   static const String library = 'assets/images/library.svg';
 
   // App Icons (PNG images - download from app stores)
+  static const String infashi = 'assets/images/app_icons/infashi.png';
   static const String astriaDigitalLibrary = 'assets/images/app_icons/astria_digital_library.png';
   static const String acmsStudentApp = 'assets/images/app_icons/acms_student_app.png';
   static const String afrikchat = 'assets/images/app_icons/afrikchat.png';
