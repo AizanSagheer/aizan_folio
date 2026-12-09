@@ -4,7 +4,7 @@ enum ProjectPresentation {
   /// Full-width landmark case study (e.g. InFashi).
   landmark,
 
-  /// Secondary featured row (e.g. Astria).
+  /// Secondary featured row (e.g. WIOT360, Astria).
   featured,
 
   /// Standard gallery tile.
@@ -22,6 +22,12 @@ class PortfolioProject {
   final String? tagline;
   final String? role;
   final List<String>? highlights;
+  final List<String>? screenshotPaths;
+  final String? webBeforePath;
+  final String? webAfterPath;
+  final String? techStack;
+  final String? summary;
+  final List<String>? tags;
 
   PortfolioProject({
     required this.imagePath,
@@ -34,5 +40,11 @@ class PortfolioProject {
     this.tagline,
     this.role,
     this.highlights,
+    this.screenshotPaths,
+    this.webBeforePath,
+    this.webAfterPath,
+    this.techStack,
+    this.summary,
+    this.tags,
   });
 }

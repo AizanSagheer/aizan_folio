@@ -23,7 +23,7 @@ class StatsRow extends StatelessWidget {
           Expanded(
             child: StatItem(
               count: '6+',
-              label: isMobile ? 'Years' : 'Experiences',
+              label: isMobile ? 'Years' : 'Years experience',
               compact: isMobile,
             ),
           ),
@@ -31,15 +31,15 @@ class StatsRow extends StatelessWidget {
           Expanded(
             child: StatItem(
               count: '20+',
-              label: isMobile ? 'Projects' : 'Project done',
+              label: isMobile ? 'Apps' : 'Apps shipped',
               compact: isMobile,
             ),
           ),
           _divider(isMobile),
           Expanded(
             child: StatItem(
-              count: '1M+',
-              label: isMobile ? 'Users' : 'Users served',
+              count: '500K+',
+              label: isMobile ? 'Users' : 'Active users',
               compact: isMobile,
             ),
           ),

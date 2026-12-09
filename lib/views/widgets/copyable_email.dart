@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../utils/colors.dart';
 import '../../utils/external_links.dart';
 
-/// Email address with a one-tap copy control for hiring managers.
 class CopyableEmail extends StatelessWidget {
   final double fontSize;
   final Color? textColor;

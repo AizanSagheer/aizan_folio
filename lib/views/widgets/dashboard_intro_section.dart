@@ -43,7 +43,7 @@ class DashboardIntroSection extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         Text(
-          'Flutter Developer',
+          'Senior Flutter Engineer',
           style: TextStyle(
             color: AppColors().secondaryColor,
             fontSize: isMobile ? 20 : 26,
@@ -54,7 +54,7 @@ class DashboardIntroSection extends StatelessWidget {
         ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 440),
           child: Text(
-            'Building polished cross-platform apps for Android, iOS, and web — with a focus on performance and reliability.',
+            'Building polished cross-platform apps for Android, iOS, and web — open to relocation worldwide.',
             style: TextStyle(
               color: AppColors().textColor,
               fontSize: isMobile ? 14 : 16,

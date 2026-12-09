@@ -3,7 +3,6 @@ import '../../models/portfolio_project.dart';
 import '../../utils/colors.dart';
 import 'platform_chip_row.dart';
 
-/// Secondary featured project — above the gallery, not a flip card.
 class FeaturedProjectRow extends StatelessWidget {
   final PortfolioProject project;
   final bool isMobile;
@@ -24,16 +23,6 @@ class FeaturedProjectRow extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          'ALSO FEATURED',
-          style: TextStyle(
-            color: colors.textMuted,
-            fontSize: isMobile ? 11 : 12,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 1.4,
-          ),
-        ),
-        SizedBox(height: isMobile ? 14 : 18),
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -48,7 +37,7 @@ class FeaturedProjectRow extends StatelessWidget {
                   width: imageSize,
                   height: imageSize,
                   color: colors.surfaceSolid,
-                  child: Icon(Icons.menu_book_outlined,
+                  child: Icon(Icons.directions_bus_filled_outlined,
                       color: colors.secondaryColor),
                 ),
               ),
@@ -85,6 +74,18 @@ class FeaturedProjectRow extends StatelessWidget {
                       style: TextStyle(
                         color: colors.textMuted,
                         fontSize: isMobile ? 12 : 13,
+                      ),
+                    ),
+                  ],
+                  if (project.techStack != null) ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      project.techStack!,
+                      style: TextStyle(
+                        color: colors.secondaryColor,
+                        fontSize: isMobile ? 11 : 12,
+                        fontWeight: FontWeight.w600,
+                        height: 1.35,
                       ),
                     ),
                   ],

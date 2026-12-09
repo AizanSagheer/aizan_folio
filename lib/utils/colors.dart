@@ -14,8 +14,8 @@ class AppColors {
   /// Logo gradient end
   Color redColor = const Color(0xFFE60026);
 
-  /// Muted labels — Foundation /White/Dark :active `#707070`
-  Color textColor = const Color(0xFF707070);
+  /// Muted labels — lightened for WCAG AA body contrast on `#121212`
+  Color textColor = const Color(0xFFA3A3A3);
 
   /// Nav inactive / secondary text — `#959595`
   Color textMuted = const Color(0xFF959595);

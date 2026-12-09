@@ -11,7 +11,7 @@ class AppImages {
   static const String git = 'assets/images/git.svg';
   static const String pipeline = 'assets/images/pipeline.svg';
   static const String debug = 'assets/images/debugging.svg';
-  static const String fastApi = 'assets/images/fastApi.svg';
+  static const String fastApi = 'assets/images/fastAPI.svg';
   static const String gemini = 'assets/images/gemini.svg';
   static const String kotlin = 'assets/images/kotlin.svg';
   static const String postgresql = 'assets/images/postgresql.svg';
@@ -19,7 +19,6 @@ class AppImages {
 
   static const String education = 'assets/images/education.svg';
   static const String food = 'assets/images/food.svg';
-  static const String task = 'assets/images/task.svg';
   static const String travel = 'assets/images/travel.svg';
 
   static const String garden = 'assets/images/garden.svg';
@@ -29,6 +28,14 @@ class AppImages {
 
   // App Icons (PNG images - download from app stores)
   static const String infashi = 'assets/images/app_icons/infashi.png';
+  static const String infashiShot1 =
+      'assets/images/case_studies/infashi/play_1.png';
+  static const String infashiShot2 =
+      'assets/images/case_studies/infashi/play_2.png';
+  static const String infashiWebBefore =
+      'assets/images/case_studies/infashi/web_before_1.png';
+  static const String infashiWebAfter =
+      'assets/images/case_studies/infashi/web_after_1.png';
   static const String salamaParent = 'assets/images/app_icons/salama_parent.png';
   static const String hafilatyParent = 'assets/images/app_icons/hafilaty_parent.png';
   static const String wathiqParent = 'assets/images/app_icons/wathiq_parent.png';
@@ -39,7 +46,6 @@ class AppImages {
   static const String afrikchat = 'assets/images/app_icons/afrikchat.png';
   static const String afrikwaveUser = 'assets/images/app_icons/afrikwave_user.png';
   static const String afrikwaveSeller = 'assets/images/app_icons/afrikwave_seller.png';
-  static const String ringOfWell = 'assets/images/app_icons/ring_of_well.png';
   static const String zelatofx = 'assets/images/app_icons/zelatofx.png';
   static const String cityGoldBullion = 'assets/images/app_icons/city_gold_bullion.png';
   static const String alSabayek = 'assets/images/app_icons/al_sabayek.png';

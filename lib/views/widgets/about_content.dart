@@ -1,14 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 import '../../utils/colors.dart';
 
-/// Shared About copy — written for HR skimability.
 class AboutContent extends StatelessWidget {
   final bool isMobile;
 
   const AboutContent({super.key, this.isMobile = false});
 
   static const String tagline =
-      'Senior software engineer building cross-platform products across mobile, web, and desktop.';
+      'Senior Flutter Engineer building cross-platform products across mobile, web, and desktop.';
 
   static const List<String> bullets = [
     '6+ years building apps across Android, iOS, web, Windows, and macOS',
@@ -16,11 +15,13 @@ class AboutContent extends StatelessWidget {
     'Migrated native Android apps to Flutter; offline-first with Hive',
     'Cut crashes and render times by up to 60% through targeted performance work',
     'Comfortable with Fastlane, DevTools, FFI, FastAPI/Python, and native Kotlin when needed',
+    'Practices unit/widget testing, CI pipelines, and production monitoring for maintainable releases',
   ];
 
   @override
   Widget build(BuildContext context) {
     final textSize = isMobile ? 14.0 : 16.0;
+    final metaSize = isMobile ? 13.0 : 15.0;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -55,6 +56,63 @@ class AboutContent extends StatelessWidget {
           ),
           SizedBox(height: isMobile ? 10 : 14),
         ],
+        SizedBox(height: isMobile ? 8 : 12),
+        _MetaBlock(
+          title: 'Education',
+          body: 'BS Software Engineering',
+          fontSize: metaSize,
+        ),
+        SizedBox(height: isMobile ? 12 : 16),
+        _MetaBlock(
+          title: 'Languages',
+          body: 'English — Fluent',
+          fontSize: metaSize,
+        ),
+        SizedBox(height: isMobile ? 12 : 16),
+        _MetaBlock(
+          title: 'Availability',
+          body: 'Available with 30-day notice · Open to relocation worldwide',
+          fontSize: metaSize,
+        ),
+      ],
+    );
+  }
+}
+
+class _MetaBlock extends StatelessWidget {
+  final String title;
+  final String body;
+  final double fontSize;
+
+  const _MetaBlock({
+    required this.title,
+    required this.body,
+    required this.fontSize,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          style: TextStyle(
+            color: AppColors().secondaryColor,
+            fontSize: fontSize,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 0.4,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          body,
+          style: TextStyle(
+            color: AppColors().textLight,
+            fontSize: fontSize,
+            height: 1.4,
+          ),
+        ),
       ],
     );
   }

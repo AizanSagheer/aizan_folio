@@ -1,13 +1,16 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/svg.dart';
-import '../../utils/colors.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../../utils/colors.dart';
 
-class PortfolioProject extends StatefulWidget {
+/// Scannable project card — icon, summary, tags, and store links visible immediately.
+class PortfolioProject extends StatelessWidget {
   final String imagePath;
   final String projectName;
   final String description;
   final List<String>? appLinks;
+  final String? summary;
+  final List<String>? tags;
 
   const PortfolioProject({
     super.key,
@@ -15,228 +18,149 @@ class PortfolioProject extends StatefulWidget {
     required this.projectName,
     required this.description,
     this.appLinks,
+    this.summary,
+    this.tags,
   });
 
-  @override
-  State<PortfolioProject> createState() => _PortfolioProjectState();
-}
-
-class _PortfolioProjectState extends State<PortfolioProject>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
-  late Animation<double> _animation;
-  bool _isFlipped = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      duration: const Duration(milliseconds: 400),
-      vsync: this,
-    );
-    _animation = Tween<double>(begin: 0, end: 1).animate(CurvedAnimation(
-      parent: _controller,
-      curve: Curves.easeInOut,
-    ));
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  void _toggleFlip() {
-    if (_isFlipped) {
-      _controller.reverse();
-    } else {
-      _controller.forward();
+  Future<void> _open(String link) async {
+    final uri = Uri.parse(link);
+    if (await canLaunchUrl(uri)) {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
     }
-    _isFlipped = !_isFlipped;
   }
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: _toggleFlip,
-      child: MouseRegion(
-        cursor: SystemMouseCursors.click,
-        child: AnimatedBuilder(
-          animation: _animation,
-          builder: (context, child) {
-            final isFront = _animation.value < 0.5;
-            final angle = _animation.value * 3.1416;
-            return Transform(
-              alignment: Alignment.center,
-              transform: Matrix4.identity()
-                ..setEntry(3, 2, 0.001)
-                ..rotateY(angle),
-              child: isFront
-                  ? _buildFront()
-                  : Transform(
-                      alignment: Alignment.center,
-                      transform: Matrix4.identity()..rotateY(3.1416),
-                      child: _buildBack(),
-                    ),
-            );
-          },
-        ),
-      ),
-    );
-  }
+    final colors = AppColors();
+    final blurb = (summary != null && summary!.trim().isNotEmpty)
+        ? summary!.trim()
+        : _firstLine(description);
+    final tagList = tags ?? const <String>[];
 
-  Widget _buildFront() {
     return Container(
       width: 300,
-      height: 300,
+      constraints: const BoxConstraints(minHeight: 300),
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
       decoration: BoxDecoration(
-        color: AppColors().surfaceSolid,
+        color: colors.surfaceSolid,
         borderRadius: BorderRadius.circular(10),
         border: Border.all(
-          color: AppColors().textColor.withOpacity(0.12),
-        ),
-      ),
-      child: Stack(
-        children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(10),
-            child: widget.imagePath.endsWith('.svg')
-                ? SvgPicture.asset(
-                    widget.imagePath,
-                    width: double.infinity,
-                    height: double.infinity,
-                    fit: BoxFit.cover,
-                  )
-                : Image.asset(
-                    widget.imagePath,
-                    width: double.infinity,
-                    height: double.infinity,
-                    fit: BoxFit.cover,
-                    errorBuilder: (context, error, stackTrace) {
-                      return Container(
-                        color: AppColors().surfaceSolid,
-                        child: Icon(
-                          Icons.image_not_supported,
-                          color: AppColors().whiteColor,
-                          size: 50,
-                        ),
-                      );
-                    },
-                  ),
-          ),
-          Positioned(
-            bottom: 0,
-            left: 0,
-            right: 0,
-            child: Container(
-              padding: const EdgeInsets.fromLTRB(12, 16, 12, 14),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    AppColors().containerBackgroundColor.withOpacity(0),
-                    AppColors().containerBackgroundColor.withOpacity(0.95),
-                  ],
-                ),
-                borderRadius: const BorderRadius.only(
-                  bottomLeft: Radius.circular(10),
-                  bottomRight: Radius.circular(10),
-                ),
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    widget.projectName,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: AppColors().whiteColor,
-                      fontSize: 17,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    'Tap for details',
-                    style: TextStyle(
-                      color: AppColors().textColor,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w400,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildBack() {
-    return Container(
-      width: 300,
-      height: 300,
-      decoration: BoxDecoration(
-        color: AppColors().surfaceSolid,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(
-          color: AppColors().secondaryColor.withOpacity(0.5),
+          color: colors.textColor.withValues(alpha: 0.18),
         ),
       ),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
-            child: Row(
+          Row(
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: _buildImage(56),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  projectName,
+                  style: TextStyle(
+                    color: colors.whiteColor,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                    height: 1.25,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          Text(
+            blurb,
+            maxLines: 4,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: colors.textLight,
+              fontSize: 13,
+              height: 1.45,
+            ),
+          ),
+          if (tagList.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
               children: [
-                Expanded(
-                  child: Text(
-                    widget.projectName,
-                    style: TextStyle(
-                      color: AppColors().secondaryColor,
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
+                for (final tag in tagList.take(4))
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: colors.containerBackgroundColor,
+                      borderRadius: BorderRadius.circular(6),
+                      border: Border.all(
+                        color: colors.textColor.withValues(alpha: 0.25),
+                      ),
+                    ),
+                    child: Text(
+                      tag,
+                      style: TextStyle(
+                        color: colors.textMuted,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
-                ),
-                Icon(
-                  Icons.close,
-                  size: 18,
-                  color: AppColors().textColor,
-                ),
               ],
             ),
-          ),
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
-              child: SingleChildScrollView(
-                child: Text(
-                  widget.description,
-                  style: TextStyle(
-                    color: AppColors().whiteColor,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w400,
-                    height: 1.45,
-                  ),
-                ),
-              ),
+          ],
+          if (appLinks != null && appLinks!.isNotEmpty) ...[
+            const SizedBox(height: 14),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: appLinks!.map(_buildPlatformIconButton).toList(),
             ),
-          ),
-          if (widget.appLinks != null && widget.appLinks!.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 14),
-              child: Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                alignment: WrapAlignment.center,
-                children: widget.appLinks!.map(_buildPlatformIconButton).toList(),
-              ),
-            ),
+          ],
         ],
       ),
+    );
+  }
+
+  String _firstLine(String text) {
+    final cleaned = text
+        .split('\n')
+        .map((l) => l.trim())
+        .where((l) => l.isNotEmpty && !l.startsWith('Impact'))
+        .where((l) => !l.startsWith('•'))
+        .take(2)
+        .join(' ');
+    return cleaned.isEmpty ? text.trim() : cleaned;
+  }
+
+  Widget _buildImage(double size) {
+    if (imagePath.endsWith('.svg')) {
+      return SvgPicture.asset(
+        imagePath,
+        width: size,
+        height: size,
+        fit: BoxFit.cover,
+      );
+    }
+    return Image.asset(
+      imagePath,
+      width: size,
+      height: size,
+      fit: BoxFit.cover,
+      errorBuilder: (context, error, stackTrace) {
+        return Container(
+          width: size,
+          height: size,
+          color: AppColors().containerBackgroundColor,
+          child: Icon(
+            Icons.apps_rounded,
+            color: AppColors().secondaryColor,
+            size: 28,
+          ),
+        );
+      },
     );
   }
 
@@ -249,7 +173,7 @@ class _PortfolioProjectState extends State<PortfolioProject>
 
     if (isPlayStore) {
       iconData = Icons.android;
-      tooltip = 'Google Play Store';
+      tooltip = 'Google Play';
     } else if (isAppStore) {
       iconData = Icons.phone_iphone;
       tooltip = 'App Store';
@@ -264,22 +188,14 @@ class _PortfolioProjectState extends State<PortfolioProject>
         color: AppColors().whiteColor,
         borderRadius: BorderRadius.circular(8),
         child: InkWell(
-          onTap: () async {
-            final Uri uri = Uri.parse(link);
-            if (await canLaunchUrl(uri)) {
-              await launchUrl(
-                uri,
-                mode: LaunchMode.externalApplication,
-              );
-            }
-          },
+          onTap: () => _open(link),
           borderRadius: BorderRadius.circular(8),
-          child: Container(
+          child: Padding(
             padding: const EdgeInsets.all(10),
             child: Icon(
               iconData,
               color: AppColors().secondaryColor,
-              size: 22,
+              size: 20,
             ),
           ),
         ),
