@@ -71,7 +71,7 @@ class AboutContent extends StatelessWidget {
         SizedBox(height: isMobile ? 12 : 16),
         _MetaBlock(
           title: 'Availability',
-          body: 'Available with 30-day notice · Open to relocation worldwide',
+          body: 'Available with 30-day notice · Open to relocation',
           fontSize: metaSize,
         ),
       ],

@@ -54,7 +54,7 @@ class DashboardIntroSection extends StatelessWidget {
         ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 440),
           child: Text(
-            'Building polished cross-platform apps for Android, iOS, and web — open to relocation worldwide.',
+            'Building polished cross-platform apps for Android, iOS, and web — open to relocation.',
             style: TextStyle(
               color: AppColors().textColor,
               fontSize: isMobile ? 14 : 16,

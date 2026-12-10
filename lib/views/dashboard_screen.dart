@@ -333,7 +333,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         ),
         SizedBox(height: isMobile ? 8 : 12),
         Text(
-          'Abu Dhabi, UAE · Open to Relocation Worldwide',
+          'Abu Dhabi, UAE · Open to Relocation',
           style: TextStyle(
             color: AppColors().textMuted,
             fontSize: isMobile ? 14 : 18,
